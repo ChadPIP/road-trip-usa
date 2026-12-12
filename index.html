@@ -123,7 +123,7 @@ function navigate(){
  if(current)clearInvite();finished=null;current=selected;turn++
  $('#mode').textContent=current.code==='us'?'Choose state':current.name
  document.title=current.code==='us'?'Road Trip USA · Rare-answer trivia':current.title+' · Road Trip USA'
- frame.title=current.name+' trivia';frame.src=current.href
+ frame.title=current.name+' trivia';frame.src=current.href+'?v=2'
 }
 function choose(){
  turn++;modal.classList.remove('post')
@@ -188,6 +188,59 @@ const glyphs={
 }
 function glyph(k){return '<svg aria-hidden="true" viewBox="0 0 24 24">'+glyphs[k]+'</svg>'}
 const destination=()=>current.code==='us'?'Road Trip USA':current.name
+const callout={
+ us:'The gull stole my hat. Your turn to steal the lead.',
+ al:'One shrimp started a whole Mobile Bay jubilee.',
+ ak:'The sockeye have the right of way.',
+ az:'Race you to the last patch of shade.',
+ ar:'Who ordered diamonds on tap?',
+ ca:'Surf lesson number one. Never trust a gull.',
+ co:'Four hooves beat two feet. Think you can do better?',
+ ct:'The cheese stretches farther than the gull can fly.',
+ de:'Last fry on the boardwalk. Winner takes it.',
+ fl:'The gator called dibs on the tube.',
+ ga:'Pit stop! Somebody tell the peach.',
+ hi:'The honu is judging this round.',
+ id:'That spud just made lifeguard.',
+ il:'Chicago sent the wind. Downstate sent popcorn.',
+ in:'Race you to the checkered flag.',
+ ia:'A corn dog just won the blue ribbon.',
+ ks:'A tailwind counts, even in reverse.',
+ ky:'The roses are up for grabs. So is the yarn.',
+ la:'The washboard wants a rematch.',
+ me:'The moose is awake. We have about three minutes.',
+ md:'First crab across the Bay wins. Sideways counts.',
+ ma:'The crew caught a crab. Bring a towel.',
+ mi:'Catch that mitten before it hits the Straits.',
+ mn:'The walleye took my hat. Can you take the lead?',
+ ms:'That bass solo was a catfish.',
+ mo:'Go on, show me what you know.',
+ mt:'That hat is a bird’s nest now.',
+ ne:'The Platte River choir is one crane short.',
+ nv:'Vegas is trying to nap. The neon snores.',
+ nh:'Seven laps? Save me a seat on the cog.',
+ nj:'Pork roll or Taylor ham? Settle it over seven rounds.',
+ nm:'Red or green? The pilot picked Christmas.',
+ ny:'My bagel caught the ferry without me.',
+ nc:'The kite is flying the crab again.',
+ nd:'One sunflower seed was all it took.',
+ oh:'I say O-H. You know the rest.',
+ ok:'Meet me on Route 66.',
+ or:'A salmon just won the bike race.',
+ pa:'Winner gets the last Farm Show shake.',
+ ri:'I ordered a toy boat. I got a ferry.',
+ sc:'Bring your dancing shoes. The crab brought six.',
+ sd:'Somebody photobombed the Badlands again.',
+ tn:'The raccoon band wants an encore.',
+ tx:'A little two-step turned a six into a nine.',
+ ut:'That gull fell for the oldest doughnut trick.',
+ vt:'One drop of syrup. How hard could it be?',
+ va:'The fiddle started it. The clog finished it.',
+ wa:'That ferry horn just delivered a coffee.',
+ wv:'Save the pepperoni roll. We can dry off later.',
+ wi:'The fries just asked the band for an encore.',
+ wy:'The geyser show is back on. Ask the beaver.'
+}
 function makePost(title,sub,action,options,notice){
  turn++
  modal.classList.add('post')
@@ -244,9 +297,9 @@ function showInvite(){
  if(code!==current.code||!date||!/^\d{4}-\d{2}-\d{2}$/.test(date)||!/^\d{1,4}$/.test(target)||+target>3500)return
  const game=frame.contentWindow
  if(typeof game.tripDay!=='function')return
- const valid=date===game.tripDay()
+ const valid=date===game.tripDay()&&direct.get('v')==='2'
  if(valid)invitation={target:+target,date}
- makePost(valid?'Can you beat '+target+' points?':'A new day, a new game!',valid?'Play the same seven questions in '+destination()+'. Rarer answers score more.':'That challenge has ended. Try today’s '+destination()+' questions.',primary('acceptScore',valid?'Take the challenge':'Play today’s game','go'),'<button id="lookAround">Explore first</button>','')
+ makePost(valid?'Can you beat '+target+' points?':'A new day, a new game!',valid?callout[current.code]+' Play the same seven questions in '+destination()+'. Rarer answers score more.':'That challenge has ended. Try today’s '+destination()+' questions.',primary('acceptScore',valid?'Take the challenge':'Play today’s game','go'),'<button id="lookAround">Explore first</button>','')
  illustrate(valid?+target:null,valid?date:null,true)
  $('#acceptScore').onclick=()=>{modal.close();frame.contentDocument.querySelector('#daily')?.click()}
  $('#lookAround').onclick=()=>modal.close()
@@ -255,7 +308,7 @@ function showInvite(){
 function shareOptions(item,done){
  const can=typeof navigator.share==='function'
  const channels=[['sms','Text'],['mail','Email'],['fb','Facebook'],[can?'clip':'save',can?'Copy link':'Save card'],...(can?[['save','Save card']]:[])]
- makePost(done?'Challenge a friend':'Send a postcard',done?'Give them the same seven questions. Your answers stay secret.':'Invite someone to play '+destination()+'. Seven questions, one quick trip.',can?primary('native','Share with friends','fly'):primary('clip','Copy game link','clip'),'<div class="channels">'+channels.map(([k,t])=>channel(k,t)).join('')+'</div><input id="url" hidden readonly aria-label="Game link">',done?'Challenges reset with the daily game.':'')
+ makePost(done?'Challenge a friend':'Send a postcard',callout[current.code]+(done?' Same seven questions. Your answers stay secret.':' Play '+destination()+' in seven questions.'),can?primary('native','Share with friends','fly'):primary('clip','Copy game link','clip'),'<div class="channels">'+channels.map(([k,t])=>channel(k,t)).join('')+'</div><input id="url" hidden readonly aria-label="Game link">',done?'Challenges reset with the daily game.':'')
  const ready=illustrate(done?.score??null,done?.day)
  const enc=encodeURIComponent,body=item.text+'\n'+item.url,filename='road-trip-'+current.code+(done?'-'+done.day:'')+'.png',status=$('#sent')
  $('#url').value=item.url
@@ -273,9 +326,9 @@ modal.addEventListener('close',()=>{if(!modal.open)modal.classList.remove('post'
 function linkInfo(done){
  const url=new URL(location.pathname,location.origin),game=current.code==='us'?'Road Trip USA':current.title+(current.title.toLowerCase().includes(current.name.toLowerCase())?'':' · '+current.name)+' · Road Trip USA'
  if(current.code!=='us'||done)url.searchParams.set('game',current.code)
- if(done){url.searchParams.set('day',done.day);url.searchParams.set('beat',String(done.score))}
+ if(done){url.searchParams.set('day',done.day);url.searchParams.set('beat',String(done.score));url.searchParams.set('v','2')}
  const text=done?'I scored '+done.score+' on '+game+'. Can you beat me on today’s seven questions?':'Try '+game+'! Seven quick questions. Rarer answers earn more points.'
- return {title:game,text,url:url.href}
+ return {title:game,text:callout[current.code]+' '+text,url:url.href}
 }
 async function openShare(done=finished,options=false){
  if(!frame.contentWindow?.postArt||frame.contentWindow.location.pathname.split('/').pop()!==current.href)return
