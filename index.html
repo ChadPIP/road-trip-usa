@@ -125,7 +125,7 @@ function navigate(){
  if(current)clearInvite();clearResult();current=selected;turn++
  $('#mode').textContent=current.code==='us'?'Choose state':current.name
  document.title=current.code==='us'?'Road Trip USA · Rare-answer trivia':current.title+' · Road Trip USA'
- frame.title=current.name+' trivia';frame.src=current.href+'?v=4'
+ frame.title=current.name+' trivia';frame.src=current.href+'?v=5'
 }
 function choose(){
  turn++;modal.classList.remove('post')
@@ -162,7 +162,9 @@ function scores(){
  res.innerHTML='<p>Finding today’s results…</p>'
  api('read').then(d=>{
  if(id!==turn)return
- res.innerHTML='<h2>'+d.total.toLocaleString('en-US')+' finishers</h2>'+(d.me?'<div class="row you">You · #'+d.me.rank+'<strong>'+d.me.score+' pts</strong></div>':'<p>Finish the daily game to join this board.</p>')+d.leaders.map(p=>'<div class="row">#'+p.rank+' &nbsp; '+p.name+'<strong>'+p.score+'</strong></div>').join('')+'<p>Top 25 shown. Simulated scores are excluded.</p>'
+ const line=p=>'<div class="row'+(p.name==='YOU'?' you':'')+'">'+p.name+' · #'+p.rank+'<strong>'+p.score+' pts</strong></div>'
+ const offBoard=d.me&&!d.leaders.some(p=>p.name==='YOU')
+ res.innerHTML='<h2>'+d.total.toLocaleString('en-US')+' finishers</h2>'+(!d.me?'<p>Finish the daily game to join this board.</p>':'')+d.leaders.map(line).join('')+(offBoard?line({...d.me,name:'YOU'}):'')+'<p>Top 25 shown. Simulated scores are excluded.</p>'
  }).catch(()=>{if(id===turn)res.textContent='Scores are unavailable. Reopen to retry.'})
 }
 function finish(code,row){

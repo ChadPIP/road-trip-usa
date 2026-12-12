@@ -385,7 +385,7 @@ dialog,.ticket{border-color:#302226}
  .home .camp .linkbar,.home .camp .linkbar button{min-height:30px}
 }
 @media(prefers-reduced-motion:reduce){.home .camp .crest{animation:none}}
-</style><style>body{--trip-accent:var(--aqua,#086456)}
+.board .row.you{background:#ffdf8a;color:#102e38;border-radius:9px}.board .row.you span{font-weight:950}.board .row span{min-width:0;overflow-wrap:anywhere}.board .row>span{font-size:14px}.board .row>span small{font-size:15px;font-weight:800}.board .row>:last-child:after{content:" pts";font:700 11px system-ui}.board .row>strong,.board .row>b{font-variant-numeric:tabular-nums;white-space:nowrap}</style><style>body{--trip-accent:var(--aqua,#086456)}
 body:is(.asking,.done,.reveal) #stage{background-image:linear-gradient(#081c2928,#1027372e),var(--trip-postcard,none);background-position:center;background-size:cover}
 body:is(.asking,.done,.reveal) .ticket{box-shadow:0 5px 0 #122d3e,0 12px 36px #0c1b3080}
 .asking .sub{display:flex;align-items:center;gap:7px;justify-content:flex-start;line-height:1.1}
@@ -1541,14 +1541,14 @@ function simulated(game,j,overall){
  const {cards,picks,sums}=savedField
  return Array.from({length:RIVAL_COUNT},(_,k)=>{
   let i=j<0?-1:picks[j][k],p=j<0?0:overall?sums[j][k]:cards[j].a[i]?.[1]||0
-  let n=k===0?state.rivals[0]:k===1?state.rivals[1]:names[Math.floor(k/10)%10]+' '+jobs[k%10]+' '+(1+Math.floor(k/100))
+  let n='User'+(k+1)
   return {n,id:k,p,i}
  })
 }
 
 function fleet(j=run.rows.length-1,overall=true){
  let points=run.rows.slice(0,j+1).reduce((s,r)=>s+r.p,0)
- let me={real:true,n:'You',p:overall?points:run.rows[j].p,me:true,i:run.rows[j]?.i,id:-1},all=[me]
+ let me={real:true,n:'YOU',p:overall?points:run.rows[j].p,me:true,i:run.rows[j]?.i,id:-1},all=[me]
  all.push(...simulated(run.field||run,j,overall).slice(0,simCount(j)))
  if(isShared())for(const v of others()){
    if(v.k<=j)continue
@@ -1822,15 +1822,15 @@ function chase(){
 function liveTick(){
  if(!run.rows.length)return isShared()?'Playing as '+esc(profile.nick)+' · '+(members.filter(v=>v.k).length)+' posted':'Local game · Scores stay on this device'
  let {all,me}=fleet(),r=all.filter(x=>x.p>me.p).at(-1)
- return (isShared()?'<b>LIVE</b> ':'')+'#'+me.rank+' of '+all.length+(r?' · '+(r.p-me.p+1)+' pts to pass '+esc(r.n)+(r.real?'':' (sim)'):' · Leading')
+ return (isShared()?'<b>LIVE</b> ':'')+'#'+me.rank+' of '+all.length+(r?' · '+(r.p-me.p+1)+' pts to pass '+esc(r.n):' · Leading')
 }
 function track(){
  return `<div class="progress">${run.ids.map((_,i)=>`<span class="${i===run.rows.length?'current':i<run.rows.length?'locked':''}">${i<run.rows.length?'+'+run.rows[i].p:i+1}</span>`).join('')}</div><div id="liveTick">${liveTick()}</div>`
 }
 function entry(x,j,overall){
- const label=x.me?'You':esc(x.n)
- let note=overall?'':esc(decks[run.ids[j]].a[x.i]?.[0]||'Missed')
- return `<div class="row ${x.me?'you':x.real?'human':''}"><b>#${x.rank}</b><span>${label}${x.real?(x.k&&x.k<7?'<i>'+x.k+'/7</i>':''):'<i class="sim">Sim</i>'}${note?'<small>'+note+'</small>':''}</span><strong>${x.p}</strong></div>`
+ const label=x.me?'YOU':esc(x.n)
+ let note=overall?'':esc(decks[run.ids[j]].a[x.i]?.[0]||(x.me?run.rows[j].why:'Missed'))
+ return `<div class="row ${x.me?'you':x.real?'human':''}"><b>#${x.rank}</b><span>${label}${x.real?(x.k&&x.k<7?'<i>'+x.k+'/7</i>':''):''}${note?'<small>'+note+'</small>':''}</span><strong>${x.p}</strong></div>`
 }
 function detail(j){
  let n=simCount(j),count=fleet(j).all.length-n
@@ -1852,9 +1852,9 @@ function standings(j=run.rows.length-1,total=true){if(run.solo)total=false;
 }
 function fillBoard(){
  const {j,total}=view,{all,me}=fleet(j,total),b=$('#boardRows'),top=b.scrollTop
- $('#findMe').textContent='You · #'+me.rank
+ $('#findMe').textContent='YOU · #'+me.rank
  b.innerHTML=all.map(x=>entry(x,j,total)).join('');b.scrollTop=top
- $('#boardNote').textContent=detail(j)+' · Ties share rank'
+ $('#boardNote').textContent=(run.solo?'Practice · 1,000 simulated':detail(j))+' · Ties share rank'
 }
 function reveal(fresh=false){
  let j=run.rows.length-1,r=run.rows[j],d=decks[run.ids[j]]
