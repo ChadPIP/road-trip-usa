@@ -12,9 +12,15 @@ process.chdir(__dirname+'/..')
  })
  await p.goto('https://chadpip.github.io/road-trip-usa/')
  await p.frameLocator('iframe').locator('#daily').waitFor()
+ const inner=p.frameLocator('iframe')
+ await inner.locator('#help').click()
+ await inner.locator('#mapInfo summary').click()
+ assert.equal(await inner.locator('#mapInfo a').count(),3)
+ await p.keyboard.press('Escape')
  await p.click('#pick');await p.waitForSelector('.roadMap')
  const shot=name=>p.screenshot({path:'../route-'+name+'.png'})
  assert.equal(await p.locator('.shortcuts a:first-child').getAttribute('href'),'#us')
+ assert.equal(await p.locator('.routes a[href^=https]').count(),0)
  await shot('mobile')
  for(const width of [320,390,866,1100]){
   await p.setViewportSize({width,height:844})
@@ -28,7 +34,7 @@ process.chdir(__dirname+'/..')
  const check=await p.evaluate(()=>{
   const expected=games.filter(g=>g.code!=='us'),links=s=>Array.from(document.querySelectorAll(s),a=>a.getAttribute('href'))
   const map=links('.maps>.roadMap a')
-  for(const el of document.querySelectorAll('.roadMap text')){
+  for(const el of document.querySelectorAll('.roadMap .land text')){
    const path=el.previousElementSibling
    if(!path.isPointInFill(new DOMPoint(+el.getAttribute('x'),+el.getAttribute('y'))))throw Error(el.textContent)
   }

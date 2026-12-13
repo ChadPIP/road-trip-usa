@@ -86,3 +86,43 @@ body .routes #list a.ak{left:16%;bottom:7% !important}
 body .routes #list a.hi{left:36%}
 @media(max-width:410px){body .routes #list .coast div:not(.zoom) a{font-size:clamp(10px,3.25vw,13px)}}
 @media(max-width:860px){.maps{display:contents}.routes #list:not([hidden]):has(.maps){display:flex;flex-direction:column}.maps>.roadMap{order:1}.coast{order:3}.shortcuts{order:2}}
+
+body dialog.routes{width:min(1030px,96vw);border:3px solid #112e36;border-radius:20px;background:#fff4d6}
+body dialog.routes aside{display:grid;grid-template-columns:1fr auto;gap:10px 12px;align-items:center;padding:13px 14px 11px;background:#fff4d6}
+body dialog.routes #title{grid-column:1/-1;margin:1px 53px 4px 2px;line-height:1.15;font-size:30px}
+body dialog.routes #close{right:14px;top:11px}
+body dialog.routes #note:not(:empty){grid-column:1/-1}
+body dialog.routes #filter{margin:0;width:100%;min-width:0;border:1.5px solid #345159;padding-left:36px;background:#fffdf3 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='21' height='21' fill='none' stroke='%23345a5c' stroke-width='2'%3E%3Ccircle cx='9' cy='9' r='6'/%3E%3Cpath d='M13 13l6 6'/%3E%3C/svg%3E") no-repeat 9px center}
+body dialog.routes #routeTools{margin:0;background:#e9deba;padding:2px}
+body dialog.routes #routeTools button{min-height:44px;border-radius:11px}
+body .routes #list{padding:0 13px 13px}
+body .routes .roadMap{background-color:#c1e3e2;background-image:radial-gradient(ellipse at center,#e3f3dd59,transparent),repeating-linear-gradient(90deg,#15656716 0 1px,transparent 1px 36px),repeating-linear-gradient(0deg,#15656716 0 1px,transparent 1px 36px);border:1.5px solid #26646c}
+body .routes #list .roadMap .land{stroke:#274944;stroke-width:1.85;stroke-linejoin:round}
+body .routes #list .roadMap .land.zone0{fill:#9fcc9b}
+body .routes #list .roadMap .land.zone1{fill:#eea568}
+body .routes #list .roadMap .land.zone2{fill:#ffda84}
+body .routes #list .roadMap .land.zone3{fill:#f6b699}
+body .routes #list .roadMap .land.zone4{fill:#bcb1d8}
+body .routes #list .roadMap .land[data-current],body .routes #list .roadMap .land:hover{fill:#11575c}
+body .routes #list .roadMap .compass{fill:#f9edc0;stroke:#165963;stroke-width:2}
+.roadMap .compass text{font:800 28px DM;fill:#165963}
+body .routes #list .zoom .land{stroke-width:.9}
+body .routes #list .coast div:not(.zoom) a{box-shadow:0 2px #123438;border:1px solid #163841;background:#fff5d7;min-height:44px;border-radius:9px}
+body .routes #list .coast div:not(.zoom) a:is(:hover,[data-current]){background:#13545a;color:#fff7d6}
+body .routes #list a.national{background:#103641;overflow:hidden;padding:0 16px 0 0;gap:14px;text-align:left;display:flex;justify-content:start;border:0;box-shadow:0 3px #081e26;margin:0 0 3px}
+body .routes #list a.national svg{display:block;width:auto;height:68px;stroke:none;flex:none}
+body .routes #list a.national span:last-child{font:30px DM;color:#ffd362}
+body .routes #list a.national small{color:#ffe7ae;font-weight:550;margin-top:3px}
+@media(max-width:860px){body dialog.routes{width:min(480px,96vw)}.maps>.roadMap{padding:6px}.coast{height:248px}.routes #routeTools svg{display:none}body .routes #list{padding:0 9px 9px}body dialog.routes aside{padding:12px 9px 9px;gap:9px 5px}body dialog.routes #routeTools button{font-size:14px;padding-inline:10px}body dialog.routes #filter{font-size:16px;padding-right:2px}body .routes #list a.national{gap:9px;font-size:21px;padding-right:10px}body .routes #list a.national svg{height:61px}.shortcuts{margin-top:9px}}
+@media(max-width:370px){body .routes #list a.national svg{height:50px}body dialog.routes #routeTools button{padding-inline:7px}body .routes #list a.national{font-size:19px}body .routes #list a.national small{font-size:12px}}
+
+body dialog.routes #close{position:absolute;top:10px;right:12px;left:auto;margin:0}
+body dialog.routes #title{padding-top:1px;min-height:39px;display:flex;align-items:center}
+body .routes #list .coast div:not(.zoom) a{min-height:44px;max-height:46px;align-self:center;line-height:1.15;padding-inline:2px;font-weight:750}
+body .routes #list .coast>div:not(.zoom){padding:3px 0;gap:2px;left:7px;width:30%}
+body .routes #list .coast>div.eastKeys{right:7px;left:auto}
+body .routes #list .coast div:not(.zoom) a:first-child{grid-column:auto}
+body .routes #list .coast div:not(.zoom) a{font-size:clamp(10px,3.1vw,13px)}
+body .routes #list .coast .land{fill-opacity:1}
+body .routes #list .coast .zoom{overflow:hidden}
+body .routes #list .coast .zoom svg{overflow:hidden}
