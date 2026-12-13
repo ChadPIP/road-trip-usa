@@ -148,11 +148,11 @@ function scores(){
  modal.classList.remove('post')
  const id=++turn
  $('#title').textContent=(current.code==='us'?'USA':current.name)+' scores'
- $('#note').textContent=connected?'Daily finishers · One score per browser · Ties share rank':'This browser · Daily games'
+ $('#note').textContent=connected?'Daily finishers · One score per browser · Ties share rank':'Daily games'
  search.hidden=list.hidden=true;res.hidden=false;modal.showModal()
  const last=get('scores.'+current.code)||[]
  function local(){
- res.innerHTML=(last.length?last.map(s=>'<div class="row">'+s.day+'<strong>'+s.score+' pts</strong></div>').join(''):'<div class="blank"><svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#ffcb52" d="M12 6h24v10q0 14-12 14T12 16z"/><path d="M12 10H4q0 13 10 13m22-13h8q0 13-10 13m-10 7v9m-8 0h16m-19 4h22"/><path fill="#fff4cd" stroke-width="1.5" d="m24 10 2 4 5 1-4 4 1 5-4-3-4 3 1-5-4-4 5-1z"/></svg><h2>Your first stop awaits</h2><p>Finish a daily game to save your first score here.</p><button id="startHere" class="action">Play daily →</button></div>')+'<p>The in-game benchmark uses 1,000 simulated players. This preview keeps daily scores on this device. Practice stays separate.</p>'
+ res.innerHTML=(last.length?last.map(s=>'<div class="row">'+s.day+'<strong>'+s.score+' pts</strong></div>').join(''):'<div class="blank"><svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#ffcb52" d="M12 6h24v10q0 14-12 14T12 16z"/><path d="M12 10H4q0 13 10 13m22-13h8q0 13-10 13m-10 7v9m-8 0h16m-19 4h22"/><path fill="#fff4cd" stroke-width="1.5" d="m24 10 2 4 5 1-4 4 1 5-4-3-4 3 1-5-4-4 5-1z"/></svg><h2>Your first stop awaits</h2><p>Finish a daily game to save your first score here.</p><button id="startHere" class="action">Play daily →</button></div>')
  }
  if(!connected){local();const start=$('#startHere');if(start){
  const daily=frame.contentDocument.querySelector('#daily')
@@ -164,7 +164,7 @@ function scores(){
  if(id!==turn)return
  const line=p=>'<div class="row'+(p.name==='YOU'?' you':'')+'">'+p.name+' · #'+p.rank+'<strong>'+p.score+' pts</strong></div>'
  const offBoard=d.me&&!d.leaders.some(p=>p.name==='YOU')
- res.innerHTML='<h2>'+d.total.toLocaleString('en-US')+' finishers</h2>'+(!d.me?'<p>Finish the daily game to join this board.</p>':'')+d.leaders.map(line).join('')+(offBoard?line({...d.me,name:'YOU'}):'')+'<p>Top 25 shown. Simulated scores are excluded.</p>'
+ res.innerHTML='<h2>'+d.total.toLocaleString('en-US')+' finishers</h2>'+(!d.me?'<p>Finish the daily game to join this board.</p>':'')+d.leaders.map(line).join('')+(offBoard?line({...d.me,name:'YOU'}):'')+'<p>Top 25 finishers</p>'
  }).catch(()=>{if(id===turn)res.textContent='Scores are unavailable. Reopen to retry.'})
 }
 function finish(code,row){
@@ -333,7 +333,7 @@ function linkInfo(done){
  const url=new URL(location.pathname,location.origin),game=current.code==='us'?'Road Trip USA':current.title+(current.title.toLowerCase().includes(current.name.toLowerCase())?'':' · '+current.name)+' · Road Trip USA'
  if(current.code!=='us'||done)url.searchParams.set('game',current.code)
  if(done){url.searchParams.set('day',done.day);url.searchParams.set('beat',String(done.score));url.searchParams.set('v','2')}
- const text=done?'I scored '+done.score+' on '+game+'. '+(done.rank?'#'+done.rank+' against 1,000 simulated rivals. ':'')+'Can you beat me on today’s seven questions?':'Try '+game+'! Seven quick questions. Rarer answers earn more points.'
+ const text=done?'I scored '+done.score+' on '+game+'. '+'Can you beat me on today’s seven questions?':'Try '+game+'! Seven quick questions. Rarer answers earn more points.'
  return {title:game,text:callout[current.code]+' '+text,url:url.href}
 }
 async function openShare(done=finished,options=false){
