@@ -11,7 +11,7 @@ function inventory(read){
  assert.equal(list.length,51)
  assert.equal(list[0].code,'us')
  assert.equal(new Set(list.map(g=>g.code)).size,51)
- const shared=['index.html','source/routes.js','source/routes.css','source/atlas.json','source/music.js','postcard.jpg']
+ const shared=['index.html','source/routes.js','source/routes.css','source/atlas.json','source/music.js','source/standings.js','source/standings.css','postcard.jpg']
  const files=Object.fromEntries(shared.map(f=>[f,digest(read(f))]))
  const editions={}
  for(const g of list){
@@ -26,8 +26,11 @@ function inventory(read){
   assert(arr.tempo>=40&&arr.tempo<=200)
   assert.equal(src.split('src="source/music.js"').length,2)
   assert(!src.includes('const roadBand=(()=>'))
+  assert.equal(src.split('src="source/standings.js"').length,2)
+  assert.equal(src.split('href="source/standings.css"').length,2)
+  assert(!src.includes('function buildField('))
   files[g.href]=digest(src)
-  editions[g.code]={game:files[g.href],data:digest(data),arrangement:digest(JSON.stringify(arr)),sound:files['source/music.js']}
+  editions[g.code]={game:files[g.href],data:digest(data),arrangement:digest(JSON.stringify(arr)),sound:files['source/music.js'],ranking:files['source/standings.js'],chart:files['source/standings.css']}
  }
  return {files,editions}
 }
@@ -46,6 +49,9 @@ function verifyIsolation(read,base){
  const shared=inventory(f=>f==='source/music.js'?read(f).toString().replace('master.gain.setTargetAtTime(.74','master.gain.setTargetAtTime(.72'):read(f))
  assert.deepEqual(diff(base.files,shared.files),['source/music.js'])
  assert.equal(diff(base.editions,shared.editions).length,51)
+ const board=inventory(f=>f==='source/standings.js'?read(f).toString().replace('[.50,250]','[.50,245]'):read(f))
+ assert.deepEqual(diff(base.files,board.files),['source/standings.js'])
+ assert.equal(diff(base.editions,board.editions).length,51)
 }
 if(require.main===module){
  const ref=process.argv[2]||'HEAD',dest=process.argv[3]

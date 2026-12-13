@@ -7,7 +7,7 @@ process.chdir(__dirname+'/..')
  try{
  await p.route('**/*',r=>{
   const path=new URL(r.request().url()).pathname.replace('/road-trip-usa/','')||'index.html'
-  if(!/^(source\/atlas.json|source\/routes.(css|js)|[a-z]+.html)$/.test(path))return r.abort()
+  if(!/^(source\/atlas.json|source\/(?:routes|standings|music)\.(css|js)|[a-z]+.html)$/.test(path))return r.abort()
   return r.fulfill({path,contentType:({html:'text/html; charset=utf-8',js:'text/javascript',css:'text/css',json:'application/json'})[path.split('.').pop()]})
  })
  await p.goto('https://chadpip.github.io/road-trip-usa/')
