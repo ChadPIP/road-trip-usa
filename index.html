@@ -106,11 +106,12 @@ a,button{-webkit-tap-highlight-color:transparent}
 .blank button{box-shadow:0 3px #122c41;min-width:60%;border:2px solid #122c41;margin:7px}
 @media(max-width:520px){#list a b{display:none}#list a{font-size:14px}#list em{font-size:11.5px}}
 </style>
+<link rel="stylesheet" href="source/routes.css"><script src="source/routes.js"></script>
 <nav aria-label="Game modes"><a href="#us" aria-label="Play the national game">★ <span>Road Trip</span> USA</a>
 <button id="pick" aria-haspopup="dialog"><span id="mode">All states</span><svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></button>
-<button id="board"><svg viewBox="0 0 24 24"><path d="M6 3h12v5q0 7-6 7T6 8zm0 2H2q0 7 5 7m11-7h4q0 7-5 7m-5 3v6m-5 0h10"/></svg>Scores</button><button id="returnHome"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M2 11 12 2l10 9M5 9v12h5v-7h4v7h5V9"/></svg>Home</button><div class="sharewrap"><button id="send" aria-label="Share"><svg viewBox="0 0 24 24"><path d="M12 16V2m-5 5 5-5 5 5M4 13v8h16v-8"/></svg><span>Share</span></button><button id="more" aria-label="More sharing options" aria-haspopup="dialog">⌄</button></div></nav>
+<button id="board"><svg viewBox="0 0 24 24"><path d="M6 3h12v5q0 7-6 7T6 8zm0 2H2q0 7 5 7m11-7h4q0 7-5 7m-5 3v6m-5 0h10"/></svg>Scores</button><button id="returnHome"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M2 11 12 2l10 9M5 9v12h5v-7h4v7h5V9"/></svg>Home</button><div class="sharewrap"><button id="send" aria-label="Share"><svg viewBox="0 0 24 24"><path d="M12 16V2m-5 5 5-5 5 5M4 13v8h16v-8"/></svg><span>Share</span></button></div></nav>
 <iframe title="Trivia game" allow="clipboard-write; web-share"></iframe>
-<dialog aria-labelledby="title"><aside><button id="close" aria-label="Close">×</button><h1 id="title"></h1><p id="note"></p><input type="search" id="filter" placeholder="Find a state or abbreviation" aria-label="Search states"></aside><section id="list"></section><section id="result"></section></dialog>
+<dialog aria-labelledby="title"><aside><button id="close" aria-label="Close">×</button><h1 id="title"></h1><p id="note"></p><input type="search" id="filter" placeholder="State, abbreviation or ZIP code" aria-label="Search by state name, abbreviation or five-digit ZIP code"></aside><section id="list"></section><section id="result"></section></dialog>
 <script>const games=[{"code":"us","name":"United States","ready":true,"title":"Road Trip USA","href":"us.html"},{"code":"al","name":"Alabama","ready":true,"title":"Alabama Porch Jubilee!","href":"al.html"},{"code":"ak","name":"Alaska","ready":true,"title":"Alaska · Stop & Roe!","href":"ak.html"},{"code":"az","name":"Arizona","ready":true,"title":"Arizona — Dibs on the Shade!","href":"az.html"},{"code":"ar","name":"Arkansas","ready":true,"title":"Arkansas • Crater of Cans","href":"ar.html"},{"code":"ca","name":"California","ready":true,"title":"California • Kelp Yourself!","href":"ca.html"},{"code":"co","name":"Colorado","ready":true,"title":"Colorado • 5,280 Feet & Four Hooves","href":"co.html"},{"code":"ct","name":"Connecticut","ready":true,"title":"Sound Bites • Connecticut","href":"ct.html"},{"code":"de","name":"Delaware","ready":true,"title":"Delaware — First State, Last Fry!","href":"de.html"},{"code":"fl","name":"Florida","ready":true,"title":"Florida — Gator Got Your Float?","href":"fl.html"},{"code":"ga","name":"Georgia","ready":true,"title":"Georgia Peach Pit Derby","href":"ga.html"},{"code":"hi","name":"Hawaii","ready":true,"title":"Wave Back! Hawaiʻi","href":"hi.html"},{"code":"id","name":"Idaho","ready":true,"title":"Idaho · A Fry for Help!","href":"id.html"},{"code":"il","name":"Illinois","ready":true,"title":"Illinois • Windy City, Corny Ending!","href":"il.html"},{"code":"in","name":"Indiana","ready":true,"title":"Hoosier Winner? · Indiana","href":"in.html"},{"code":"ia","name":"Iowa","ready":true,"title":"Iowa Fair Game","href":"ia.html"},{"code":"ks","name":"Kansas","ready":true,"title":"Kansas • Against the Grain","href":"ks.html"},{"code":"ky","name":"Kentucky","ready":true,"title":"Kentucky Purrby","href":"ky.html"},{"code":"la","name":"Louisiana","ready":true,"title":"Roux Pa-Pa! · Louisiana","href":"la.html"},{"code":"me","name":"Maine","ready":true,"title":"Wicked Maine","href":"me.html"},{"code":"md","name":"Maryland","ready":true,"title":"Maryland • Full Speed Aside!","href":"md.html"},{"code":"ma","name":"Massachusetts","ready":true,"title":"Wicked Rare!","href":"ma.html"},{"code":"mi","name":"Michigan","ready":true,"title":"There Goes the Mitten!","href":"mi.html"},{"code":"mn","name":"Minnesota","ready":true,"title":"Ope! Minnesota","href":"mn.html"},{"code":"ms","name":"Mississippi","ready":true,"title":"Mississippi Delta Blues Cruise","href":"ms.html"},{"code":"mo","name":"Missouri","ready":true,"title":"Missouri’s Arch Rival","href":"mo.html"},{"code":"mt","name":"Montana","ready":true,"title":"Montana Hat Heist!","href":"mt.html"},{"code":"ne","name":"Nebraska","ready":true,"title":"One Crane Short • Nebraska","href":"ne.html"},{"code":"nv","name":"Nevada","ready":true,"title":"Nevada • Do Not Disturb","href":"nv.html"},{"code":"nh","name":"New Hampshire","ready":true,"title":"Full Steep Ahead!","href":"nh.html"},{"code":"nj","name":"New Jersey","ready":true,"title":"Claw & Order","href":"nj.html"},{"code":"nm","name":"New Mexico","ready":true,"title":"Chile con Air • New Mexico","href":"nm.html"},{"code":"ny","name":"New York","ready":true,"title":"Ferry Rare • New York","href":"ny.html"},{"code":"nc","name":"North Carolina","ready":true,"title":"Go Fly a Crab! • North Carolina","href":"nc.html"},{"code":"nd","name":"North Dakota","ready":true,"title":"Seed Heist! • North Dakota","href":"nd.html"},{"code":"oh","name":"Ohio","ready":true,"title":"Ohio Roll Call!","href":"oh.html"},{"code":"ok","name":"Oklahoma","ready":true,"title":"Red Dirt Detour • Oklahoma","href":"ok.html"},{"code":"or","name":"Oregon","ready":true,"title":"Oregon Tour de Coho","href":"or.html"},{"code":"pa","name":"Pennsylvania","ready":true,"title":"Pennsylvania Twist & Shake","href":"pa.html"},{"code":"ri","name":"Rhode Island","ready":true,"title":"Clam Up! Rhode Island","href":"ri.html"},{"code":"sc","name":"South Carolina","ready":true,"title":"Lowcountry Shuffle · South Carolina","href":"sc.html"},{"code":"sd","name":"South Dakota","ready":true,"title":"Badlands Photobomb! South Dakota","href":"sd.html"},{"code":"tn","name":"Tennessee","ready":true,"title":"Tennessee Rocky Topple!","href":"tn.html"},{"code":"tx","name":"Texas","ready":true,"title":"Texas Two-Step","href":"tx.html"},{"code":"ut","name":"Utah","ready":true,"title":"Utah-ly Gullible!","href":"ut.html"},{"code":"vt","name":"Vermont","ready":true,"title":"Vermont Grade A Sap!","href":"vt.html"},{"code":"va","name":"Virginia","ready":true,"title":"Virginia String Fling","href":"va.html"},{"code":"wa","name":"Washington","ready":true,"title":"Sound Off! Washington","href":"wa.html"},{"code":"wv","name":"West Virginia","ready":true,"title":"Rapid Recall • West Virginia","href":"wv.html"},{"code":"wi","name":"Wisconsin","ready":true,"title":"Wisconsin Fish Fry Follies","href":"wi.html"},{"code":"wy","name":"Wyoming","ready":true,"title":"Old Unfaithful · Wyoming","href":"wy.html"}],connected=false;</script>
 <script>const $=s=>document.querySelector(s),frame=$('iframe'),modal=$('dialog'),list=$('#list'),search=$('#filter'),res=$('#result')
 const get=k=>{try{return JSON.parse(localStorage.getItem('stateside.'+k))}catch{return null}}
@@ -123,22 +124,11 @@ function navigate(){
  modal.close()
  if(current===selected){if(finished)$('#returnHome').click();return}
  if(current)clearInvite();clearResult();current=selected;turn++
- $('#mode').textContent=current.code==='us'?'Choose state':current.name
+ $('#mode').textContent=current.code==='us'?'States':current.name
  document.title=current.code==='us'?'Road Trip USA · Rare-answer trivia':current.title+' · Road Trip USA'
+ document.body.dataset.route=current.name
+ frame.setAttribute('data-loading','')
  frame.title=current.name+' trivia';frame.src=current.href+'?v=6decba676cb1ee76'
-}
-function choose(){
- turn++;modal.classList.remove('post')
- $('#title').textContent='Pick your next stop'
- const available=games.filter(g=>g.ready).length-1
- $('#note').textContent=available===50?'Play the country or any of its 50 states.':available+' states ready. Each has its own daily game.'
- res.hidden=true;list.hidden=search.hidden=false;search.value=''
- const draw=()=>{
- const s=search.value.trim().toLowerCase()
- list.innerHTML=games.filter(g=>g.name.toLowerCase().includes(s)||g.title.toLowerCase().includes(s)||g.code===s||g.code==='us'&&'usa national'.includes(s)).map(g=>'<a '+(g.ready?'href="#'+g.code+'"':'aria-disabled="true"')+(g===current?' data-current':'')+'><b>'+g.code.toUpperCase()+'</b><span>'+g.name+'<em>'+(g.code==='us'?'Road Trip USA':g.title.replace(new RegExp(g.name+'(?:’s)?','i'),'').replace(/^[ ·•—:|-]+|[ ·•—:|-]+$/g,'').trim())+'</em></span>'+(!g.ready?'<small>Soon</small>':'')+'</a>').join('')||'<p>No matching state.</p>'
- }
- search.oninput=draw;draw();modal.showModal()
- if(innerWidth>600)search.focus()
 }
 function api(action,entry={}){
  const code=current.code
@@ -353,8 +343,11 @@ function compare(score){
  return diff===0?'You tied at '+score+'!':diff>0?'You beat '+invitation.target+' by '+diff+'!':score+' points · '+(-diff)+' behind '+invitation.target
 }
 $('#send').onclick=()=>openShare()
-$('#more').onclick=shareOther
-frame.addEventListener('load',showInvite)
+frame.addEventListener('load',()=>{
+ if(frame.contentWindow.location.pathname.split('/').pop()!==current.href)return
+ frame.removeAttribute('data-loading')
+ showInvite()
+})
 
 
 function clearResult(){finished=null;document.body.classList.remove('hasResult')}
