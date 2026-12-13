@@ -1,9 +1,9 @@
 <!doctype html>
 <html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Road Trip USA · Rare-answer trivia</title>
-<meta name="description" content="Seven questions. Rarer answers score more. Play across America or take a detour through one of 50 states.">
+<meta name="description" content="Five questions. Rarer answers score more. Play across America or take a detour through one of 50 states.">
 <meta property="og:title" content="Road Trip USA · How rare is your answer?">
-<meta property="og:description" content="Seven quick questions. One national game. Fifty state detours. Challenge a friend to beat your score.">
+<meta property="og:description" content="Five quick questions. One national game. Fifty state detours. Challenge a friend to beat your score.">
 <meta property="og:type" content="website"><meta property="og:image" content="https://chadpip.github.io/road-trip-usa/postcard.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="The Road Trip USA raccoon drives a camper across the mountains."><meta name="twitter:card" content="summary_large_image">
 <style>
 *{box-sizing:border-box}body{margin:0;background:#f9f0d4;color:#102d37;font:16px system-ui,sans-serif;overflow:hidden;display:flex;flex-direction:column;height:100vh;height:100dvh}
@@ -125,7 +125,7 @@ function navigate(){
  if(current)clearInvite();clearResult();current=selected;turn++
  $('#mode').textContent=current.code==='us'?'Choose state':current.name
  document.title=current.code==='us'?'Road Trip USA · Rare-answer trivia':current.title+' · Road Trip USA'
- frame.title=current.name+' trivia';frame.src=current.href+'?v=674fb32cf272a04a'
+ frame.title=current.name+' trivia';frame.src=current.href+'?v=6decba676cb1ee76'
 }
 function choose(){
  turn++;modal.classList.remove('post')
@@ -152,7 +152,7 @@ function scores(){
  search.hidden=list.hidden=true;res.hidden=false;modal.showModal()
  const last=get('scores.'+current.code)||[]
  function local(){
- res.innerHTML=(last.length?last.map(s=>'<div class="row">'+s.day+'<strong>'+s.score+' pts</strong></div>').join(''):'<div class="blank"><svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#ffcb52" d="M12 6h24v10q0 14-12 14T12 16z"/><path d="M12 10H4q0 13 10 13m22-13h8q0 13-10 13m-10 7v9m-8 0h16m-19 4h22"/><path fill="#fff4cd" stroke-width="1.5" d="m24 10 2 4 5 1-4 4 1 5-4-3-4 3 1-5-4-4 5-1z"/></svg><h2>Your first stop awaits</h2><p>Finish a daily game to save your first score here.</p><button id="startHere" class="action">Play daily →</button></div>')
+ res.innerHTML=(last.length?last.map(s=>'<div class="row">'+s.day+(s.rounds===5?'':' · 7 Q')+'<strong>'+s.score+' pts</strong></div>').join(''):'<div class="blank"><svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#ffcb52" d="M12 6h24v10q0 14-12 14T12 16z"/><path d="M12 10H4q0 13 10 13m22-13h8q0 13-10 13m-10 7v9m-8 0h16m-19 4h22"/><path fill="#fff4cd" stroke-width="1.5" d="m24 10 2 4 5 1-4 4 1 5-4-3-4 3 1-5-4-4 5-1z"/></svg><h2>Your first stop awaits</h2><p>Finish a daily game to save your first score here.</p><button id="startHere" class="action">Play daily →</button></div>')
  }
  if(!connected){local();const start=$('#startHere');if(start){
  const daily=frame.contentDocument.querySelector('#daily')
@@ -168,9 +168,9 @@ function scores(){
  }).catch(()=>{if(id===turn)res.textContent='Scores are unavailable. Reopen to retry.'})
 }
 function finish(code,row){
- if(current.code!==code||!/^\d{4}-\d\d-\d\d$/.test(row.day)||!Number.isInteger(row.score)||row.score<0||row.score>3500)return
+ if(current.code!==code||!/^\d{4}-\d\d-\d\d$/.test(row.day)||!Number.isInteger(row.score)||row.score<0||row.score>2500)return
  document.body.classList.add('hasResult');finished=row;const k='scores.'+code,previous=get(k)||[]
- if(!previous.some(r=>r.day===row.day))put(k,[{day:row.day,score:row.score},...previous].slice(0,31))
+ if(!previous.some(r=>r.day===row.day&&r.rounds===5))put(k,[{day:row.day,score:row.score,rounds:5},...previous].slice(0,31))
  if(connected)api('finish',row).then(d=>{if(current.code===code&&d.me)frame.contentWindow.showRank?.(d.me.rank,d.total)}).catch(()=>{if(current.code===code)frame.contentWindow.showRank?.(null)})
 }
 list.onclick=e=>{if(e.target.closest('a[href]'))modal.close()}
@@ -224,8 +224,8 @@ const callout={
  mt:'That hat is a bird’s nest now.',
  ne:'The Platte River choir is one crane short.',
  nv:'Vegas is trying to nap. The neon snores.',
- nh:'Seven laps? Save me a seat on the cog.',
- nj:'Pork roll or Taylor ham? Settle it over seven rounds.',
+ nh:'Five laps? Save me a seat on the cog.',
+ nj:'Pork roll or Taylor ham? Settle it over five rounds.',
  nm:'Red or green? The pilot picked Christmas.',
  ny:'My bagel caught the ferry without me.',
  nc:'The kite is flying the crab again.',
@@ -286,7 +286,7 @@ async function illustrate(points,date,invite=false){
  letter(pts?points+' POINTS':'7 QUESTIONS',36,612,'68px Lil',butter,430)
  ctx.textAlign='center'
  for(let j=0;j<7;j++){paint('#708e93');ctx.fillRect(490,505+j*18,4,9)}
- letter(pts?(invite?'Same seven. Your turn!':'Can you beat me?'):'Take the wheel!',702,562,'46px Lil',butter,372)
+ letter(pts?(invite?'Same five. Your turn!':'Can you beat me?'):'Take the wheel!',702,562,'46px Lil',butter,372)
  letter('chadpip.github.io/road-trip-usa',702,607,'850 25px DM','#a2e2d9',370)
  ctx.save();ctx.translate(976,568);ctx.rotate(.08)
  ctx.beginPath();ctx.moveTo(-56,-52);ctx.quadraticCurveTo(0,-37,56,-52);ctx.lineTo(56,4);ctx.quadraticCurveTo(55,42,0,60);ctx.quadraticCurveTo(-55,42,-56,4);ctx.closePath()
@@ -300,12 +300,12 @@ function channel(k,t){const tag=k==='clip'||k==='save'?'button':'a';return '<'+t
 function primary(k,t,icon){return '<button class="action" id="'+k+'">'+glyph(icon)+t+'</button>'}
 function showInvite(){
  const code=direct.get('game'),date=direct.get('day'),target=direct.get('beat')
- if(code!==current.code||!date||!/^\d{4}-\d{2}-\d{2}$/.test(date)||!/^\d{1,4}$/.test(target)||+target>3500)return
+ if(code!==current.code||!date||!/^\d{4}-\d{2}-\d{2}$/.test(date)||!/^\d{1,4}$/.test(target)||+target>2500)return
  const game=frame.contentWindow
  if(typeof game.tripDay!=='function')return
- const valid=date===game.tripDay()&&direct.get('v')==='2'
+ const valid=date===game.tripDay()&&direct.get('v')==='3'
  if(valid)invitation={target:+target,date}
- makePost(valid?'Can you beat '+target+' points?':'A new day, a new game!',valid?callout[current.code]+' Play the same seven questions in '+destination()+'. Rarer answers score more.':'That challenge has ended. Try today’s '+destination()+' questions.',primary('acceptScore',valid?'Take the challenge':'Play today’s game','go'),'<button id="lookAround">Explore first</button>','')
+ makePost(valid?'Can you beat '+target+' points?':'A new day, a new game!',valid?callout[current.code]+' Play the same five questions in '+destination()+'. Rarer answers score more.':'That challenge has ended. Try today’s '+destination()+' questions.',primary('acceptScore',valid?'Take the challenge':'Play today’s game','go'),'<button id="lookAround">Explore first</button>','')
  illustrate(valid?+target:null,valid?date:null,true)
  $('#acceptScore').onclick=()=>{modal.close();frame.contentDocument.querySelector('#daily')?.click()}
  $('#lookAround').onclick=()=>modal.close()
@@ -314,7 +314,7 @@ function showInvite(){
 function shareOptions(item,done){
  const can=typeof navigator.share==='function'
  const channels=[['sms','Text'],['mail','Email'],['fb','Facebook'],[can?'clip':'save',can?'Copy link':'Save card'],...(can?[['save','Save card']]:[])]
- makePost(done?'Challenge a friend':'Send a postcard',callout[current.code]+(done?' Same seven questions. Your answers stay secret.':' Play '+destination()+' in seven questions.'),can?primary('native','Share with friends','fly'):primary('clip','Copy game link','clip'),'<div class="channels">'+channels.map(([k,t])=>channel(k,t)).join('')+'</div><input id="url" hidden readonly aria-label="Game link">',done?'Challenges reset with the daily game.':'')
+ makePost(done?'Challenge a friend':'Send a postcard',callout[current.code]+(done?' Same five questions. Your answers stay secret.':' Play '+destination()+' in five questions.'),can?primary('native','Share with friends','fly'):primary('clip','Copy game link','clip'),'<div class="channels">'+channels.map(([k,t])=>channel(k,t)).join('')+'</div><input id="url" hidden readonly aria-label="Game link">',done?'Challenges reset with the daily game.':'')
  const ready=illustrate(done?.score??null,done?.day)
  const enc=encodeURIComponent,body=item.text+'\n'+item.url,filename='road-trip-'+current.code+(done?'-'+done.day:'')+'.png',status=$('#sent')
  $('#url').value=item.url
@@ -332,8 +332,8 @@ modal.addEventListener('close',()=>{if(!modal.open)modal.classList.remove('post'
 function linkInfo(done){
  const url=new URL(location.pathname,location.origin),game=current.code==='us'?'Road Trip USA':current.title+(current.title.toLowerCase().includes(current.name.toLowerCase())?'':' · '+current.name)+' · Road Trip USA'
  if(current.code!=='us'||done)url.searchParams.set('game',current.code)
- if(done){url.searchParams.set('day',done.day);url.searchParams.set('beat',String(done.score));url.searchParams.set('v','2')}
- const text=done?'I scored '+done.score+' on '+game+'. '+'Can you beat me on today’s seven questions?':'Try '+game+'! Seven quick questions. Rarer answers earn more points.'
+ if(done){url.searchParams.set('day',done.day);url.searchParams.set('beat',String(done.score));url.searchParams.set('v','3')}
+ const text=done?'I scored '+done.score+' on '+game+'. '+'Can you beat me on today’s five questions?':'Try '+game+'! Five quick questions. Rarer answers earn more points.'
  return {title:game,text:callout[current.code]+' '+text,url:url.href}
 }
 async function openShare(done=finished,options=false){

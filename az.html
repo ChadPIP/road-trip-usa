@@ -554,7 +554,7 @@ function raceLogo(){
 }
 function homePanel(prior){
  let random=profile.random&&profile.random.phase!=='done'
- return '<section class="startline"><h1 aria-label="Arizona — Dibs on the Shade!">'+raceLogo()+'</h1><div class="ruleline">7 questions <i></i> Rarer answers score more</div><div class="go"><button class="btn" id="daily">'+ico('sun')+(prior?(prior.phase==='done'?'Daily results':'Resume daily'):'Daily game')+'</button><button class="btn alt" id="random">'+ico('shuffle')+(random?'Resume random':'Random game')+'</button></div></section>'
+ return '<section class="startline"><h1 aria-label="Arizona — Dibs on the Shade!">'+raceLogo()+'</h1><div class="ruleline">5 questions <i></i> Rarer answers score more</div><div class="go"><button class="btn" id="daily">'+ico('sun')+(prior?(prior.phase==='done'?'Daily results':'Resume daily'):'Daily game')+'</button><button class="btn alt" id="random">'+ico('shuffle')+(random?'Resume random':'Random game')+'</button></div></section>'
 }
 const mesaArt=(()=>{
  const ink='#281c3e',sand='#ffe2a6',teal='#11746c',red='#eb5030',twopi=2*Math.PI
@@ -1044,6 +1044,11 @@ function day(d=0){
 function rng(s){return ()=>{s=(Math.imul(1664525,s)+1013904223)>>>0;return s/4294967296}}
 function shuffle(a,r){for(let i=a.length-1;i;i--){let j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
 function scheduleDeck(seed,daily,prev,legacy=false){
+ const pool=scheduledPool(seed,daily,prev,legacy)
+ const omit=new Set([seed%7,(seed+3)%7])
+ return pool.filter((_,index)=>!omit.has(index)).slice(0,5)
+}
+function scheduledPool(seed,daily,prev,legacy=false){
  const ids=originalSchedule(seed,daily,prev,legacy)
  if(!legacy&&daily&&seed%3===0){
   const heritage=decks.findIndex((d,i)=>d.trial&&i===10)
@@ -1603,7 +1608,7 @@ function home(){
  btn.setAttribute('aria-label','Random round · one practice question')
  btn.onclick=playOne
  const daily=$('#daily')
- if(daily)daily.title='Seven questions · one daily score'
+ if(daily)daily.title='Five questions · one daily score'
 }
 function playOne(){
  const session=practiceSession
@@ -1620,7 +1625,7 @@ function playOne(){
  const id=session.queue.shift(),seed=Math.floor(Math.random()*4294967296)
  session.previous=id
  // Draw rivals with the same variation as round one of a longer game.
- const simulatedIds=[id,...scheduleDeck(seed,false).filter(x=>x!==id).slice(0,6)]
+ const simulatedIds=[id,...scheduleDeck(seed,false).filter(x=>x!==id).slice(0,4)]
  run={solo:true,mode:'random',seed,date:day(),ids:[id],rows:[],miss:[],phase:'ask',field:{seed,ids:simulatedIds}}
  document.body.dataset.solo='1'
  music()
@@ -1692,7 +1697,7 @@ function buildField(game){
  let skills=shuffle(Array.from({length:RIVAL_COUNT},(_,i)=>(i+random())/RIVAL_COUNT),random)
  for(let k=0;k<RIVAL_COUNT;k++){
   // Let the least experienced entrants struggle too, avoiding an artificial
-  // floor where even seven common answers would trail practically everyone.
+  // floor where even five common answers would trail practically everyone.
   let skill=skills[k],novice=Math.max(0,1-skill/.35),mean=15+130*skill-13*novice
   // Less consistent players can have a specialty or a miss. Strong regulars
   // have less round-to-round variation. Totals still use the actual card scores.
@@ -1799,13 +1804,13 @@ function presentCatch(j,r,d,fresh,paint){
  const p=r.p,goal=tier(p),moving=fresh&&!pauseMotion.matches,pointsBefore=score()-p
  const answer=d.a[r.i]?.[0]||r.why||'Missed'
  draw('reveal',`<section class="ticket catchCard ${moving?'sinking':'landed'}">
- <div class="top"><span>Question ${j+1} / 7</span><b id="sum">${pointsBefore} pts</b></div>
+ <div class="top"><span>Question ${j+1} / 5</span><b id="sum">${pointsBefore} pts</b></div>
  <div class="haul"><div><h2>${esc(answer)}</h2><strong id="rarity"></strong></div><div class="points" id="counter">+0</div></div>
  <div class="diveFrame" aria-hidden="true"><div class="waterglass"><canvas id="pool" width="840" height="436"></canvas>
  <div class="marks">${tiers.map((name,i)=>`<div class="notch"><i></i><span>${name}</span><b>${cut[i]}</b></div>`).join('')}</div>
  <div id="catchBadge"></div></div></div>
  <div class="afterCatch">${compareCatch(d,r,j)}<div id="pace"></div><div id="rankArea"></div></div>
- <button class="btn" id="next" disabled>${j===6?'Final standings':'Next question'}${ico('arrow')}</button>
+ <button class="btn" id="next" disabled>${j===4?'Final standings':'Next question'}${ico('arrow')}</button>
  <button id="browse" class="minor">All ${d.a.length-(d.start||0)} answers & sources</button>
  <div id="announcement" class="visuallyHidden" role="status"></div></section>`)
  const box=$('.catchCard'),next=$('#next'),canvas=$('#pool'),render=localEncore(canvas,j,goal)
@@ -1821,7 +1826,7 @@ function presentCatch(j,r,d,fresh,paint){
  }
  ready=Infinity
  $('#browse').onclick=()=>review(j)
- next.onclick=()=>{if(!complete||!box.isConnected)return;next.disabled=true;if(j===6)results();else ask()}
+ next.onclick=()=>{if(!complete||!box.isConnected)return;next.disabled=true;if(j===4)results();else ask()}
  function scoreAt(n){
   const k=tier(n)
   if(last!==k){
@@ -1892,7 +1897,7 @@ function track(){
 function entry(x,j,overall){
  const label=x.me?'YOU':esc(x.n)
  let note=overall?'':esc(decks[run.ids[j]].a[x.i]?.[0]||(x.me?run.rows[j].why:'Missed'))
- return `<div class="row ${x.me?'you':x.real?'human':''}"><b>#${x.rank}</b><span>${label}${x.real?(x.k&&x.k<7?'<i>'+x.k+'/7</i>':''):''}${note?'<small>'+note+'</small>':''}</span><strong>${x.p}</strong></div>`
+ return `<div class="row ${x.me?'you':x.real?'human':''}"><b>#${x.rank}</b><span>${label}${x.real?(x.k&&x.k<5?'<i>'+x.k+'/5</i>':''):''}${note?'<small>'+note+'</small>':''}</span><strong>${x.p}</strong></div>`
 }
 function detail(){return 'Computer benchmark'}
 function standings(j=run.rows.length-1,total=true){if(run.solo)total=false;
@@ -1925,7 +1930,7 @@ function paintRanks(){
  setBoard(j,r,a,b,same,detail(j),()=>standings(j,false),()=>standings(j))
 }
 function recap(pts,rank,correct){
- draw('done','<section class="ticket"><div class="sub">'+gameLabel()+' · '+correct+' of 7 correct</div><div id="finalArea"></div><button class="btn" id="again">Play another random game</button><button class="minor" id="shareScore">Share result</button> · <button class="minor" id="back">Back home</button></section>')
+ draw('done','<section class="ticket"><div class="sub">'+gameLabel()+' · '+correct+' of 5 correct</div><div id="finalArea"></div><button class="btn" id="again">Play another random game</button><button class="minor" id="shareScore">Share result</button> · <button class="minor" id="back">Back home</button></section>')
  paintFinal()
  $('#again').onclick=()=>{home();$('#random').click()}
  if(profile.random&&profile.random.phase!=='done'){
@@ -1963,7 +1968,7 @@ function records(){const a=profile.biggest
 .map(([k,v])=>'<div class="row"><span>'+k+'</span><b>'+v+'</b></div>').join('')+'</div><p>Records stay in this browser on this device. The daily game resets at midnight in Phoenix.</p>')
 }
 function rules(){
- modal('How to play','<p>Give <b>one correct answer</b> in 25 seconds. Seven rounds. The harder your answer is to recall, the more you can earn.</p><p>Three different misses, a pass or time running out ends the round with zero. Punctuation, accents and spaces are flexible. Only a correct answer you enter earns points. After each question, see your rarity tier. Tap a rank to compare scores.</p><p>A close guess may get one spelling suggestion. Tap it or press Tab to fill it in. You can also press Enter twice to confirm. Escape undoes the correction. The clock keeps going during menus and when you leave.</p><h3>Estimated rarity</h3><div class="list">'+tiers.map((v,i)=>'<div class="row"><span>'+v+'</span><b>'+(i===0&&window.guestGame?5:cut[i])+'–'+((cut[i+1]||501)-1)+'</b></div>').join('')+'</div><p>Points start with estimates of familiarity. '+(window.guestGame?'Past daily answers can adjust them overnight. Your first daily finish counts. Today’s scores include only actual finishes.':'Your results stay on this device.')+' During a round, your rank compares you with a computer benchmark. Practice stays on your device.</p><button id="sources" class="minor">Sources & coverage</button>')
+ modal('How to play','<p>Give <b>one correct answer</b> in 25 seconds. Five rounds. The harder your answer is to recall, the more you can earn.</p><p>Three different misses, a pass or time running out ends the round with zero. Punctuation, accents and spaces are flexible. Only a correct answer you enter earns points. After each question, see your rarity tier. Tap a rank to compare scores.</p><p>A close guess may get one spelling suggestion. Tap it or press Tab to fill it in. You can also press Enter twice to confirm. Escape undoes the correction. The clock keeps going during menus and when you leave.</p><h3>Estimated rarity</h3><div class="list">'+tiers.map((v,i)=>'<div class="row"><span>'+v+'</span><b>'+(i===0&&window.guestGame?5:cut[i])+'–'+((cut[i+1]||501)-1)+'</b></div>').join('')+'</div><p>Points start with estimates of familiarity. '+(window.guestGame?'Past daily answers can adjust them overnight. Your first daily finish counts. Today’s scores include only actual finishes.':'Your results stay on this device.')+' During a round, your rank compares you with a computer benchmark. Practice stays on your device.</p><button id="sources" class="minor">Sources & coverage</button>')
  $('#sources').onclick=sources
 }
 function sources(){
@@ -2194,7 +2199,7 @@ function resolveEntry(d,map,input){
 function oldAsk(){
  q=decks[run.ids[run.rows.length]];dict=index(q)
  run.phase='ask';run.end||=Date.now()+25000;save();guest(4)
- draw('asking','<section class="ticket"><div class="top"><span>'+ (gameLabel())+' · '+(run.rows.length+1)+' / 7</span><span class="inlineRank"></span><b>'+score()+' pts</b></div>'+track()+'<div class="rail"><i></i></div><div class="sub">'+q.label+' <span id="time" role="timer">25s</span></div><h2 id="questionText">'+esc(q.prompt)+'</h2><div class="answerInfo"><div id="feedback" role="status" aria-live="polite" aria-atomic="true"></div><p id="clue" class="detail">'+esc(q.detail)+' <b>'+(q.a.length-(q.start||0)).toLocaleString('en-US')+' answers</b></p></div><form><input id="answer" aria-labelledby="questionText" aria-describedby="clue feedback" autocapitalize="none" maxlength="95" enterkeyhint="go" autocorrect="off" autocomplete="off" spellcheck="false" placeholder="Your answer…"><button class="btn" id="submit" aria-label="Submit answer">'+ico('arrow')+'</button></form><div class="foot"><b id="tries"></b><button class="minor" id="pass">Pass</button></div></section>')
+ draw('asking','<section class="ticket"><div class="top"><span>'+ (gameLabel())+' · '+(run.rows.length+1)+' / 5</span><span class="inlineRank"></span><b>'+score()+' pts</b></div>'+track()+'<div class="rail"><i></i></div><div class="sub">'+q.label+' <span id="time" role="timer">25s</span></div><h2 id="questionText">'+esc(q.prompt)+'</h2><div class="answerInfo"><div id="feedback" role="status" aria-live="polite" aria-atomic="true"></div><p id="clue" class="detail">'+esc(q.detail)+' <b>'+(q.a.length-(q.start||0)).toLocaleString('en-US')+' answers</b></p></div><form><input id="answer" aria-labelledby="questionText" aria-describedby="clue feedback" autocapitalize="none" maxlength="95" enterkeyhint="go" autocorrect="off" autocomplete="off" spellcheck="false" placeholder="Your answer…"><button class="btn" id="submit" aria-label="Submit answer">'+ico('arrow')+'</button></form><div class="foot"><b id="tries"></b><button class="minor" id="pass">Pass</button></div></section>')
  let field=$('#answer'),msg=$('#feedback');updateRank()
  const ambiguous=new Set(q.ambiguous||[])
  function tries(){$('#tries').textContent=run.miss.length+' / 3 misses'}
@@ -2464,7 +2469,8 @@ window.tripDay=()=>day()
 if(parent===window&&location.protocol!=='file:'){location.replace('./#'+gameCode);return}
 if(window.parent===window)return
 if(location.protocol==='file:')return
-// Keep old scores and personal records. New challenges must have the same seven rounds.
+// Keep old scores and personal records. New challenges must have the same five rounds.
+if(profile.random?.ids?.length===7){profile.previousPractice=profile.random;profile.random=null;save()}
 if(profile.daily?.date===day()&&JSON.stringify(profile.daily.ids)!==JSON.stringify(scheduleDeck(Date.parse(day())/86400000,true))){
  profile.previousRoute=profile.daily;profile.daily=null;save();home()
 }
@@ -2521,7 +2527,7 @@ window.showRank=(rank,total)=>{
  place.onclick=rank?openBoard:()=>submit(place)
 }
 function report(){
- if(typeof run==='undefined'||!run||run.phase!=='done'||run.rows.length!==7){
+ if(typeof run==='undefined'||!run||run.phase!=='done'||run.rows.length!==5){
   if(reported)parent.clearResult()
   activeTicket=reported=null
   return

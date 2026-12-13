@@ -513,7 +513,7 @@ function passageMark(){
 }
 function homePanel(prior){
  return '<section class="camp">'+passageMark()+
- '<div class="sign">7 questions · Rarer answers earn more</div>'+
+ '<div class="sign">5 questions · Rarer answers earn more</div>'+
  '<div class="start"><button class="btn" id="daily">'+ico('sun')+(prior?(prior.phase==='done'?'Daily results':'Resume daily'):(localGame?'Daily game':'Play daily'))+'</button><button class="btn alt" id="random">'+ico('shuffle')+(profile.random&&profile.random.phase!=='done'?'Resume random':'Random game')+'</button></div>'+
  '<div class="linkbar"><button id="today">'+ico('cup')+(localGame||(!hosted&&!remote)?'My records':'Leaderboard')+'</button><i></i><button id="share"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 16V2M6 8l6-6 6 6M4 13v8h16v-8"/></svg>Share</button></div><span id="homeNote" role="status"></span></section>'
 }
@@ -1006,6 +1006,11 @@ function day(d=0){
 function rng(s){return ()=>{s=(Math.imul(1664525,s)+1013904223)>>>0;return s/4294967296}}
 function shuffle(a,r){for(let i=a.length-1;i;i--){let j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
 function scheduleDeck(seed,daily,prev,legacy=false){
+ const pool=scheduledPool(seed,daily,prev,legacy)
+ const omit=new Set([seed%7,(seed+3)%7])
+ return pool.filter((_,index)=>!omit.has(index)).slice(0,5)
+}
+function scheduledPool(seed,daily,prev,legacy=false){
  const ids=originalSchedule(seed,daily,prev,legacy)
  if(!legacy&&daily&&seed%3===0){
   const heritage=decks.findIndex((d,i)=>d.trial&&i===10)
@@ -1625,7 +1630,7 @@ function home(){
  btn.setAttribute('aria-label','Random round · one practice question')
  btn.onclick=playOne
  const daily=$('#daily')
- if(daily)daily.title='Seven questions · one daily score'
+ if(daily)daily.title='Five questions · one daily score'
 }
 function playOne(){
  const session=practiceSession
@@ -1642,7 +1647,7 @@ function playOne(){
  const id=session.queue.shift(),seed=Math.floor(Math.random()*4294967296)
  session.previous=id
  // Draw rivals with the same variation as round one of a longer game.
- const simulatedIds=[id,...scheduleDeck(seed,false).filter(x=>x!==id).slice(0,6)]
+ const simulatedIds=[id,...scheduleDeck(seed,false).filter(x=>x!==id).slice(0,4)]
  run={solo:true,mode:'random',seed,date:day(),ids:[id],rows:[],miss:[],phase:'ask',field:{seed,ids:simulatedIds}}
  document.body.dataset.solo='1'
  music()
@@ -1714,7 +1719,7 @@ function buildField(game){
  let skills=shuffle(Array.from({length:RIVAL_COUNT},(_,i)=>(i+random())/RIVAL_COUNT),random)
  for(let k=0;k<RIVAL_COUNT;k++){
   // Let the least experienced entrants struggle too, avoiding an artificial
-  // floor where even seven common answers would trail practically everyone.
+  // floor where even five common answers would trail practically everyone.
   let skill=skills[k],novice=Math.max(0,1-skill/.35),mean=15+130*skill-13*novice
   // Less consistent players can have a specialty or a miss. Strong regulars
   // have less round-to-round variation. Totals still use the actual card scores.
@@ -1798,7 +1803,7 @@ function restore(v){
  let seed=Number(selected.slice(1)),ids=scheduleDeck(seed,true,undefined,false),local=profile.daily
  if(local?.board===selected&&local.rows.length>=v.k&&v.a.every((i,j)=>local.rows[j]?.i===i))return local
  let rows=v.a.map((i,j)=>({i,p:decks[ids[j]].a[i]?.[1]||0,why:i<0?'Missed':''}))
- return profile.daily={mode:'daily',board:selected,seed,date:new Date(seed*86400000).toISOString().slice(0,10),ids,rows,miss:[],phase:v.k===7?'done':v.k?'reveal':'ask'}
+ return profile.daily={mode:'daily',board:selected,seed,date:new Date(seed*86400000).toISOString().slice(0,10),ids,rows,miss:[],phase:v.k===5?'done':v.k?'reveal':'ask'}
 }
 async function startDaily(){
  if(playing)return
@@ -1862,7 +1867,7 @@ setInterval(()=>{
  else refresh()
 },5000)
 function shareGame(done){
- const text=done?'Sound Off! Washington · '+(run.mode==='daily'?run.date:'Random game')+'\n'+run.rows.map(r=>['⬜','🟦','🟩','🟨','🟧','🟥','🟪'][tier(r.p)+1]).join('')+'\n'+score()+' points · #'+fleet().me.rank+' of 1,001 (computer benchmark)':'Play Sound Off! Washington with me. Open your local copy and try today’s seven questions.'
+ const text=done?'Sound Off! Washington · '+(run.mode==='daily'?run.date:'Random game')+'\n'+run.rows.map(r=>['⬜','🟦','🟩','🟨','🟧','🟥','🟪'][tier(r.p)+1]).join('')+'\n'+score()+' points · #'+fleet().me.rank+' of 1,001 (computer benchmark)':'Play Sound Off! Washington with me. Open your local copy and try today’s five questions.'
  modal(done?'Share result':'Share game','<p>This edition runs offline. Friends need a copy of the game.</p><textarea id="shareText" rows="4" aria-label="Message" readonly>'+esc(text)+'</textarea><button id="copy" class="btn">Copy message</button>')
  $('#copy').onclick=async()=>{try{await navigator.clipboard.writeText(text);$('#copy').textContent='Copied!'}catch{$('#shareText').select();$('#copy').textContent='Select and copy'}}
 }
@@ -1873,8 +1878,8 @@ function leaderboard(){
 }
 function globalRows(){
  let players=members.filter(v=>v.k>0),counts=players.length
- let seed=Number(selected.slice(1)),daily={seed,ids:scheduleDeck(seed,true,undefined,false),rows:Array.from({length:7},()=>({p:0,i:-1}))}
- let sample=simulated(daily,6,true).slice(0,Math.max(0,RIVAL_COUNT-Math.max(0,counts-1)))
+ let seed=Number(selected.slice(1)),daily={seed,ids:scheduleDeck(seed,true,undefined,false),rows:Array.from({length:5},()=>({p:0,i:-1}))}
+ let sample=simulated(daily,4,true).slice(0,Math.max(0,RIVAL_COUNT-Math.max(0,counts-1)))
  let all=[...players.map(v=>({real:true,me:v.u===uid,n:v.n,p:v.p,k:v.k})),...sample]
  all.sort((a,b)=>b.p-a.p);all.forEach((x,i)=>x.rank=i&&x.p===all[i-1].p?all[i-1].rank:i+1)
  const b=$('#globalRows'),y=b.scrollTop
@@ -1920,13 +1925,13 @@ function presentCatch(j,r,d,fresh,paint){
  const p=r.p,goal=tier(p),moving=fresh&&!pauseMotion.matches,pointsBefore=score()-p
  const answer=d.a[r.i]?.[0]||r.why||'Missed'
  draw('reveal',`<section class="ticket catchCard ${moving?'sinking':'landed'}">
- <div class="top"><span>Question ${j+1} / 7</span><b id="sum">${pointsBefore} pts</b></div>
+ <div class="top"><span>Question ${j+1} / 5</span><b id="sum">${pointsBefore} pts</b></div>
  <div class="haul"><div><h2>${esc(answer)}</h2><strong id="rarity"></strong></div><div class="points" id="counter">+0</div></div>
  <div class="diveFrame" aria-hidden="true"><div class="waterglass"><canvas id="pool" width="840" height="436"></canvas>
  <div class="marks">${tiers.map((name,i)=>`<div class="notch"><i></i><span>${name}</span><b>${cut[i]}</b></div>`).join('')}</div>
  <div id="catchBadge"></div></div></div>
  <div class="afterCatch">${compareCatch(d,r,j)}<div id="pace"></div><div id="rankArea"></div></div>
- <button class="btn" id="next" disabled>${j===6?'Final standings':'Next question'}${ico('arrow')}</button>
+ <button class="btn" id="next" disabled>${j===4?'Final standings':'Next question'}${ico('arrow')}</button>
  <button id="browse" class="minor">All ${d.a.length-(d.start||0)} answers & sources</button>
  <div id="announcement" class="visuallyHidden" role="status"></div></section>`)
  const box=$('.catchCard'),next=$('#next'),canvas=$('#pool'),render=localEncore(canvas,j,goal)
@@ -1942,7 +1947,7 @@ function presentCatch(j,r,d,fresh,paint){
  }
  ready=Infinity
  $('#browse').onclick=()=>review(j)
- next.onclick=()=>{if(!complete||!box.isConnected)return;next.disabled=true;if(j===6)results();else ask()}
+ next.onclick=()=>{if(!complete||!box.isConnected)return;next.disabled=true;if(j===4)results();else ask()}
  function scoreAt(n){
   const k=tier(n)
   if(last!==k){
@@ -2020,7 +2025,7 @@ function track(){
 function entry(x,j,overall){
  const label=x.me?'YOU':esc(x.n)
  let note=overall?'':esc(decks[run.ids[j]].a[x.i]?.[0]||(x.me?run.rows[j].why:'Missed'))
- return `<div class="row ${x.me?'you':x.real?'human':''}"><b>#${x.rank}</b><span>${label}${x.real?(x.k&&x.k<7?'<i>'+x.k+'/7</i>':''):''}${note?'<small>'+note+'</small>':''}</span><strong>${x.p}</strong></div>`
+ return `<div class="row ${x.me?'you':x.real?'human':''}"><b>#${x.rank}</b><span>${label}${x.real?(x.k&&x.k<5?'<i>'+x.k+'/5</i>':''):''}${note?'<small>'+note+'</small>':''}</span><strong>${x.p}</strong></div>`
 }
 function detail(){return 'Computer benchmark'}
 function standings(j=run.rows.length-1,total=true){if(run.solo)total=false;
@@ -2053,7 +2058,7 @@ function paintRanks(){
  setBoard(j,r,a,b,same,detail(j),()=>standings(j,false),()=>standings(j))
 }
 function recap(pts,rank,correct){
- draw('done',`<section class="ticket"><div class="sub">${run.mode==='daily'?'Daily · '+run.date:'Random game'} · ${correct}/7 landed</div>
+ draw('done',`<section class="ticket"><div class="sub">${run.mode==='daily'?'Daily · '+run.date:'Random game'} · ${correct}/5 landed</div>
  <div id="pace"></div><div id="finalArea"></div>
  ${isShared()?'<button class="btn" id="challenge">Challenge friends</button><button class="minor" id="shareScore">Share result ↗</button> &nbsp; ':'<button class="btn" id="again">Play random</button><button class="minor" id="shareScore">Share result</button> · '}
  <button class="minor" id="back">Back home</button></section>`)
@@ -2102,10 +2107,10 @@ async function acceptPage(id,code){
  try{
   let state=await action('preview')
   const host=ownerPlayer()
-  if(!host||host.k!==7)throw Error('This challenge is unavailable.')
+  if(!host||host.k!==5)throw Error('This challenge is unavailable.')
   if(state.taken)throw Error('This individual invite was already claimed. Ask for the group link.')
-  const done=player()?.k===7
-  $('#promptInvite').innerHTML=`<div class="sub">Sound Off! Washington · ${new Date(Number(id.slice(1))*86400000).toISOString().slice(0,10)}</div><h2>${state.mine?'Your challenge':esc(host.n)+' challenged you'}</h2><div class="points">${host.p} pts</div><p>${done?'You already played these seven questions. Compare your existing score.':'Seven questions. 25 seconds each. Rarer answers score more. A pass scores zero.'}</p><small>Joining shares your game nickname, progress and scores with the group. Your answers are visible after others play each question.</small><button class="btn" id="accept">${state.joined?(done?'See results':'Resume challenge'):done?'Accept & compare':'Accept & play'}</button><small id="joinError" role="status"></small>`
+  const done=player()?.k===5
+  $('#promptInvite').innerHTML=`<div class="sub">Sound Off! Washington · ${new Date(Number(id.slice(1))*86400000).toISOString().slice(0,10)}</div><h2>${state.mine?'Your challenge':esc(host.n)+' challenged you'}</h2><div class="points">${host.p} pts</div><p>${done?'You already played these five questions. Compare your existing score.':'Five questions. 25 seconds each. Rarer answers score more. A pass scores zero.'}</p><small>Joining shares your game nickname, progress and scores with the group. Your answers are visible after others play each question.</small><button class="btn" id="accept">${state.joined?(done?'See results':'Resume challenge'):done?'Accept & compare':'Accept & play'}</button><small id="joinError" role="status"></small>`
   $('#accept').onclick=async()=>{
    $('#accept').disabled=true;music()
    try{
@@ -2125,16 +2130,16 @@ function paintPace(){
  if(!isShared()||!group||group.mine||!host||!group.joined)return
  const p=host.a.slice(0,run.rows.length).reduce((s,i,j)=>s+(decks[run.ids[j]].a[i]?.[1]||0),0)
  const delta=score()-p
- el.textContent=(delta===0?'Tied with '+host.n:(delta>0?'You lead ':'You trail ')+host.n+' by '+Math.abs(delta))+(run.rows.length<7?' after '+run.rows.length:' overall')
+ el.textContent=(delta===0?'Tied with '+host.n:(delta>0?'You lead ':'You trail ')+host.n+' by '+Math.abs(delta))+(run.rows.length<5?' after '+run.rows.length:' overall')
 }
 function openChallenge(){
- if(!isShared()||run.rows.length!==7)return
- if(posting||player()?.k!==7){
+ if(!isShared()||run.rows.length!==5)return
+ if(posting||player()?.k!==5){
   modal('Saving score','<p>Connect to the leaderboard to send your challenge.</p><button id="retryBoard" class="minor">Try again</button>')
   $('#retryBoard').onclick=async()=>{await refresh(true,run.rows);openChallenge()}
   return
  }
- modal('Challenge friends',`<p class="compact">Your score · <b>${score()} pts</b> as ${esc(player().n)}. Friends play the same seven questions.</p>
+ modal('Challenge friends',`<p class="compact">Your score · <b>${score()} pts</b> as ${esc(player().n)}. Friends play the same five questions.</p>
  <div id="challengeList"></div><form id="newInvite"><input id="nickname" placeholder="Friend’s nickname" aria-label="Friend’s nickname" maxlength="18" autocomplete="off" required><button class="btn" id="make">Invite</button></form>
  <button class="minor" id="groupLink">Make one group link</button>
  <div id="sendBox" role="status"></div>
@@ -2155,7 +2160,7 @@ async function makeInvite(label){
 }
 function showLink(key,label){
  const u=new URL('/',location.href);u.searchParams.set('day',selected);u.searchParams.set('invite',key)
- const text='I scored '+score()+' on Sound Off! Washington. Can you beat me on the same seven questions? '+u.href
+ const text='I scored '+score()+' on Sound Off! Washington. Can you beat me on the same five questions? '+u.href
  const href='sms:'+(/iPad|iPhone|iPod/.test(navigator.userAgent)?'&':'?')+'body='+encodeURIComponent(text)
  $('#sendBox').innerHTML=`<b>${label?'For '+esc(label):'For the group'}</b><div class="sendActions"><a class="btn" id="textLink" href="${esc(href)}">Text</a><button class="btn alt" id="copyInvite">Copy link</button></div>`
  $('#copyInvite').onclick=async()=>{
@@ -2170,8 +2175,8 @@ function paintChallenge(){
  const rows=[{u:group.host,label:'',key:''},...group.items].map(item=>({...item,v:members.find(m=>m.u===item.u)}))
  rows.sort((a,b)=>(b.v?.k??-1)-(a.v?.k??-1)||(b.v?.p||0)-(a.v?.p||0))
  const html=rows.map(({v,label,key})=>{
-  let n=label||v?.n||'Friend',rank=v?.k===7?1+rows.filter(x=>x.v?.k===7&&x.v.p>v.p).length:0
-  return `<div class="row ${v?.u===uid?'you':''}"><b>${rank?'#'+rank:'–'}</b><span>${esc(n)}${v?.u===uid?' · You':''}${label&&v?'<small>'+esc(v.n)+'</small>':''}</span>${!v?'<button data-send="'+key+'" class="minor">Pending ↗</button>':v.k<7?'<b>Playing · '+v.k+'/7</b>':'<b>'+v.p+' pts</b>'}</div>`
+  let n=label||v?.n||'Friend',rank=v?.k===5?1+rows.filter(x=>x.v?.k===5&&x.v.p>v.p).length:0
+  return `<div class="row ${v?.u===uid?'you':''}"><b>${rank?'#'+rank:'–'}</b><span>${esc(n)}${v?.u===uid?' · You':''}${label&&v?'<small>'+esc(v.n)+'</small>':''}</span>${!v?'<button data-send="'+key+'" class="minor">Pending ↗</button>':v.k<5?'<b>Playing · '+v.k+'/5</b>':'<b>'+v.p+' pts</b>'}</div>`
  }).join('')
  if(root.innerHTML!==html)root.innerHTML=html
  root.querySelectorAll('[data-send]').forEach(b=>b.onclick=()=>showLink(b.dataset.send,group.items.find(i=>i.key===b.dataset.send).label))
@@ -2191,7 +2196,7 @@ function records(){let historyList=[...new Set([...Object.keys(profile.sent||{})
  modal(!hosted&&!localGame&&remote?'Practice log':'My records','<div class="list">'+[['Games finished',profile.runs],['Best total',profile.best+' pts'],['Daily streak',([day(),day(-1)].includes(profile.last)?profile.streak:0)+' days'],['Best answer',a?esc(a.n)+' · '+a.p:'—']].filter(([label])=>hosted||localGame||!remote||label!=='Daily streak').map(([k,v])=>'<div class="row"><span>'+k+'</span><b>'+v+'</b></div>').join('')+'</div><p>Records live in this browser on this device. The daily game resets at midnight in Washington.</p>'+historyList)
 }
 function rules(){
- modal('How to play','<p>Give <b>one correct answer</b> in 25 seconds. Seven rounds. The harder your answer is to recall, the more you can earn.</p><p>Three different misses, a pass or time running out ends the round with zero. Punctuation, accents and spaces are flexible. Only a correct answer you enter earns points. After each question, Bean rides the wake to reveal your rarity tier. Tap a rank to compare scores.</p><p>A close guess may get one spelling suggestion. Tap it or press Tab to fill it in. You can also press Enter twice to confirm. Escape undoes the correction. The clock keeps going during menus and when you leave.</p><h3>Estimated rarity</h3><div class="list">'+tiers.map((v,i)=>'<div class="row"><span>'+v+'</span><b>'+(i===0&&window.guestGame?5:cut[i])+'–'+((cut[i+1]||501)-1)+'</b></div>').join('')+'</div><p>Points start with estimates of familiarity. '+(window.guestGame?'Past daily answers can adjust them overnight. Your first daily finish counts. Today’s scores include only actual finishes.':'Your results stay on this device.')+' During a round, your rank compares you with a computer benchmark. Practice stays on your device.</p><button id="sources" class="minor">Sources & coverage</button>')
+ modal('How to play','<p>Give <b>one correct answer</b> in 25 seconds. Five rounds. The harder your answer is to recall, the more you can earn.</p><p>Three different misses, a pass or time running out ends the round with zero. Punctuation, accents and spaces are flexible. Only a correct answer you enter earns points. After each question, Bean rides the wake to reveal your rarity tier. Tap a rank to compare scores.</p><p>A close guess may get one spelling suggestion. Tap it or press Tab to fill it in. You can also press Enter twice to confirm. Escape undoes the correction. The clock keeps going during menus and when you leave.</p><h3>Estimated rarity</h3><div class="list">'+tiers.map((v,i)=>'<div class="row"><span>'+v+'</span><b>'+(i===0&&window.guestGame?5:cut[i])+'–'+((cut[i+1]||501)-1)+'</b></div>').join('')+'</div><p>Points start with estimates of familiarity. '+(window.guestGame?'Past daily answers can adjust them overnight. Your first daily finish counts. Today’s scores include only actual finishes.':'Your results stay on this device.')+' During a round, your rank compares you with a computer benchmark. Practice stays on your device.</p><button id="sources" class="minor">Sources & coverage</button>')
  $('#sources').onclick=sources
 }
 function sources(){
@@ -2414,7 +2419,7 @@ function resolveEntry(d,map,input){
 function oldAsk(){
  q=decks[run.ids[run.rows.length]];dict=index(q)
  run.phase='ask';run.end||=Date.now()+25000;save();guest(4)
- draw('asking','<section class="ticket"><div class="top"><span>'+ (run.mode==='daily'?'Daily':'Random')+' · '+(run.rows.length+1)+' / 7</span><span class="inlineRank"></span><b>'+score()+' pts</b></div>'+track()+'<div class="rail"><i></i></div><div class="sub">'+q.label+' <span id="time" role="timer">25s</span></div><h2 id="questionText">'+esc(q.prompt)+'</h2><div class="answerInfo"><div id="feedback" role="status" aria-live="polite" aria-atomic="true"></div><p id="clue" class="detail">'+esc(q.detail)+' <b>'+(q.a.length-(q.start||0)).toLocaleString('en-US')+' answers</b></p></div><form><input id="answer" aria-labelledby="questionText" aria-describedby="clue feedback" autocapitalize="none" maxlength="95" enterkeyhint="go" autocorrect="off" autocomplete="off" spellcheck="false" placeholder="Your answer…"><button class="btn" id="submit" aria-label="Submit answer">'+ico('arrow')+'</button></form><div class="foot"><b id="tries"></b><button class="minor" id="pass">Pass</button></div></section>')
+ draw('asking','<section class="ticket"><div class="top"><span>'+ (run.mode==='daily'?'Daily':'Random')+' · '+(run.rows.length+1)+' / 5</span><span class="inlineRank"></span><b>'+score()+' pts</b></div>'+track()+'<div class="rail"><i></i></div><div class="sub">'+q.label+' <span id="time" role="timer">25s</span></div><h2 id="questionText">'+esc(q.prompt)+'</h2><div class="answerInfo"><div id="feedback" role="status" aria-live="polite" aria-atomic="true"></div><p id="clue" class="detail">'+esc(q.detail)+' <b>'+(q.a.length-(q.start||0)).toLocaleString('en-US')+' answers</b></p></div><form><input id="answer" aria-labelledby="questionText" aria-describedby="clue feedback" autocapitalize="none" maxlength="95" enterkeyhint="go" autocorrect="off" autocomplete="off" spellcheck="false" placeholder="Your answer…"><button class="btn" id="submit" aria-label="Submit answer">'+ico('arrow')+'</button></form><div class="foot"><b id="tries"></b><button class="minor" id="pass">Pass</button></div></section>')
  let field=$('#answer'),msg=$('#feedback');updateRank()
  const ambiguous=new Set(q.ambiguous||[])
  function tries(){$('#tries').textContent=run.miss.length+' / 3 misses'}
@@ -2683,7 +2688,8 @@ window.tripDay=()=>day()
 if(parent===window&&location.protocol!=='file:'){location.replace('./#'+gameCode);return}
 if(window.parent===window)return
 if(location.protocol==='file:')return
-// Keep old scores and personal records. New challenges must have the same seven rounds.
+// Keep old scores and personal records. New challenges must have the same five rounds.
+if(profile.random?.ids?.length===7){profile.previousPractice=profile.random;profile.random=null;save()}
 if(profile.daily?.date===day()&&JSON.stringify(profile.daily.ids)!==JSON.stringify(scheduleDeck(Date.parse(day())/86400000,true))){
  profile.previousRoute=profile.daily;profile.daily=null;save();home()
 }
@@ -2740,7 +2746,7 @@ window.showRank=(rank,total)=>{
  place.onclick=rank?openBoard:()=>submit(place)
 }
 function report(){
- if(typeof run==='undefined'||!run||run.phase!=='done'||run.rows.length!==7){
+ if(typeof run==='undefined'||!run||run.phase!=='done'||run.rows.length!==5){
   if(reported)parent.clearResult()
   activeTicket=reported=null
   return
