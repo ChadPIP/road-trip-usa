@@ -1,0 +1,51 @@
+
+.catchCard .ranks .mile{position:relative;display:block;margin:6px 5px 2px;height:4px;border-radius:3px;background:linear-gradient(90deg,#128276 var(--at),#cdbea0 var(--at))}
+.mile:after{content:"";position:absolute;left:var(--at);top:50%;width:8px;height:8px;border:2px solid #12313a;transform:translate(-50%,-50%);border-radius:50%;background:#ffce54}
+.catchCard .ranks button b{font-size:clamp(16px,4.8vw,22px)}
+.asking .stages{display:flex;gap:5px;margin:12px 0 4px}
+.stages span{flex:1;border-bottom:4px solid #d8c494;font:bold 14px system-ui;padding:3px;color:#74664a}
+.stages .past{border-color:#008478;color:#006358}
+.stages .here{border-color:#cb4926;color:#a53616}
+body[data-solo] .stages{display:none}
+.done .ticket.mileage{padding:12px 14px}.mileage .log>button{gap:4px}
+.done .mileage h2{margin:3px 0;font-size:clamp(27px,7.6vw,38px)}
+.done .mileage .finalrank{display:block;width:100%;padding:9px 10px 6px;background:#102f39;color:#ffda74;margin:6px 0;border-radius:15px}
+.done .mileage.summit .finalrank{background:linear-gradient(135deg,#07464b,#102637 78%);box-shadow:0 0 0 3px #ecac32,0 4px 0 #643e17;margin:9px 0 12px}
+.roadNums,.roadScale,.roadColumns{display:flex;justify-content:space-between;align-items:baseline}
+.roadNums{font-size:clamp(20px,6.4vw,30px);padding:0 3px}
+.done .mileage .roadNums small{font-size:14px}
+.done .ticket .finalrank .spread *{stroke:none}
+.done .ticket .finalrank .spread path{stroke-width:1.5px;stroke:currentColor}
+.done .ticket .finalrank .spread>path{stroke:#fff6dd}
+.done .ticket .finalrank .spread text{fill:#102d39!important;stroke:none!important;text-shadow:none}
+.done .mileage .roadNums small{display:inline;margin:0}
+.done .mileage .roadNums>div{display:flex;gap:5px;align-items:baseline}
+.done .mileage .roadNums>div+div{flex-direction:column;align-items:end;gap:1px}
+.done .mileage .roadNums>div:first-child{font-size:1.28em}
+.done .mileage .roadScale small:nth-child(2){border-left:2px dashed #fffa;padding-left:5px}
+.done .mileage .log .roadColumns{margin:0;padding:5px 3px 0}
+.done .mileage.recordDay h2{color:#98370e}
+.crest{display:flex;align-items:center;justify-content:center;gap:8px}
+.done .mileage .crest svg{width:36px;height:28px;flex:none}.done .mileage .crest svg path{stroke:none;fill:#ad5711}.done .mileage .crest svg path:first-child{fill:none;stroke:#88490e;stroke-width:1.4px}
+.crest svg:first-child{transform:scaleX(-1)}
+.done .mileage .crest h2{margin:4px 0 6px;font-size:clamp(24px,7vw,34px);line-height:1.04}
+.done .mileage .tripPrize small{line-height:1.14}
+.done .mileage.summit .tripPrize canvas,.done .mileage.find .tripPrize canvas{width:clamp(72px,22vw,104px)!important}
+.done .mileage .log button strong{font-size:13px}
+.spread{display:block;width:100%;height:auto;margin:1px auto;max-height:94px}
+.roadScale{padding:0 3px}
+.boardLink{font:750 12px/1.3 system-ui;color:#b9e9df;border-top:1px solid #ffffff35;margin-top:5px;padding-top:4px}
+.roadColumns{font:800 13px system-ui;margin:12px 3px 4px;color:#174552}
+.done .mileage .tripPrize{padding:5px 8px;gap:8px}
+.done .mileage .tripPrize canvas{width:clamp(58px,18vw,84px)!important}
+.done .mileage.find .tripPrize{background:linear-gradient(110deg,#ffe4a0,#fff6cd,#ffc765);border-color:#98521f}
+.done .mileage .tripCTA{gap:8px;margin:9px auto}
+.done .mileage .log{margin:0}
+@media(prefers-reduced-motion:no-preference){
+.spread>g:first-child{transform-origin:50% 94%;animation:buildField .58s cubic-bezier(.2,.8,.3,1)}
+.locator{animation:findMe .4s .44s both}
+.summit h2,.recordDay h2,.find .tripPrize{animation:stampRoute .52s .68s both}
+@keyframes buildField{from{transform:scaleY(0)}}
+@keyframes findMe{from{opacity:0;transform:translateY(-7px)}}
+@keyframes stampRoute{0%{transform:scale(.92)}55%{transform:scale(1.025)}100%{transform:scale(1)}}
+}

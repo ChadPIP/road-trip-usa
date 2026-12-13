@@ -15,7 +15,7 @@ async function check(b,c){
   if(k==='')return route.fulfill({body:read('index.html'),contentType:'text/html;charset=utf-8'})
   if(k===c+'.html')return route.fulfill({body:html,contentType:'text/html;charset=utf-8'})
   if(k==='music.js')loaded++
-  if(['routes.css','routes.js','music.js'].includes(k))return route.fulfill({body:read('source/'+k),contentType:k.endsWith('.css')?'text/css':'text/javascript'})
+  if(['routes.css','routes.js','music.js','standings.js','standings.css'].includes(k))return route.fulfill({body:read('source/'+k),contentType:k.endsWith('.css')?'text/css':'text/javascript'})
   return route.abort()
  })
  await p.goto('https://chadpip.github.io/road-trip-usa/#'+c)
