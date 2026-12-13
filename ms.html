@@ -969,7 +969,7 @@ function scheduleDeck(seed,daily,prev,legacy=false){
 }
 function scheduledPool(seed,daily,prev,legacy=false){
  const ids=originalSchedule(seed,daily,prev,legacy)
- if(!legacy&&daily&&seed%3===0){
+ if(!legacy&&daily&&seed<20801&&seed%3===0){
   const heritage=decks.findIndex((d,i)=>d.trial&&i===10)
   if(heritage>=0&&!ids.includes(heritage))ids[Math.floor(seed/3)%7]=heritage
  }
@@ -1471,7 +1471,7 @@ function home(){
 function playOne(){
  const session=practiceSession
  if(!session.queue.length){
-  const available=decks.flatMap((d,i)=>d.active===false?[]:[i])
+  const available=decks.flatMap((d,i)=>d.active===false||i===10?[]:[i])
   for(let k=available.length-1;k>0;k--){
    const j=Math.floor(Math.random()*(k+1))
    ;[available[k],available[j]]=[available[j],available[k]]
