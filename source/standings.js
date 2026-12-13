@@ -26,9 +26,20 @@ function challengeMean(q){
 }
 // Existing saved runs keep the exact opponents they started with.
 function priorField(game){return game.mode==='daily'&&!game.fieldVersion&&!game.board}
+// Keep the original comparison pool and prices for a saved daily across the coverage update.
+function comparisonCard(d,game){
+ const prior=game.useFieldAAD48&&d.fieldAAD48
+ if(!prior)return d
+ const a=d.a.slice(0,prior.length)
+ for(const [i,price] of Object.entries(prior.prices)){
+  a[i]=a[i].slice()
+  a[i][1]=price
+ }
+ return {...d,a}
+}
 function buildField(game){
  const legacy=priorField(game)
- let cards=game.ids.map(id=>decks[id]),bins=cards.map(fieldLookup)
+ let cards=game.ids.map(id=>comparisonCard(decks[id],game)),bins=cards.map(fieldLookup)
  let picks=cards.map(()=>new Int32Array(RIVAL_COUNT)),sums=cards.map(()=>new Uint16Array(RIVAL_COUNT))
  // Stratify skill, then shuffle it so real players replace an unbiased mix.
  let random=rng((game.seed^0x52db7595)>>>0)
@@ -56,11 +67,11 @@ function buildField(game){
    sums[j][k]=sum
   }
  }
- return {seed:game.seed,cards,picks,sums,legacy}
+ return {seed:game.seed,cards,picks,sums,legacy,sourceCards:game.ids.map(id=>decks[id]),oldPool:!!game.useFieldAAD48}
 }
 function simulated(game,j,overall){
  if(!savedField||savedField.legacy!==priorField(game)||savedField.seed!==game.seed||game.ids.length!==savedField.cards.length||
-    game.ids.some((id,h)=>decks[id]!==savedField.cards[h]))savedField=buildField(game)
+    savedField.oldPool!==!!game.useFieldAAD48||game.ids.some((id,h)=>decks[id]!==savedField.sourceCards[h]))savedField=buildField(game)
  const {cards,picks,sums}=savedField
  return Array.from({length:RIVAL_COUNT},(_,k)=>{
   let i=j<0?-1:picks[j][k],p=j<0?0:overall?(savedField.legacy?sums[j][k]:Math.round(sums[j][k]*0.8)):cards[j].a[i]?.[1]||0
