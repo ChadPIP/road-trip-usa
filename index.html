@@ -126,9 +126,10 @@ function navigate(){
  if(current)clearInvite();clearResult();current=selected;turn++
  $('#mode').textContent=current.code==='us'?'States':current.name
  document.title=current.code==='us'?'Road Trip USA · Rare-answer trivia':current.title+' · Road Trip USA'
+ document.getElementById('retryBoard')?.remove()
  document.body.dataset.route=current.name
  frame.setAttribute('data-loading','')
- frame.title=current.name+' trivia';frame.src=current.href+'?v=62cb37e7fa5f798c'
+ frame.title=current.name+' trivia';frame.src=current.href+'?v=48cacaa59d8319c8'
 }
 function api(action,entry={}){
  const code=current.code
@@ -346,6 +347,18 @@ $('#send').onclick=()=>openShare()
 frame.addEventListener('load',()=>{
  if(frame.contentWindow.location.pathname.split('/').pop()!==current.href)return
  frame.removeAttribute('data-loading')
+ frame.inert=false
+ if(frame.contentDocument.querySelector('script[src="source/standings.js"]')&&typeof frame.contentWindow.simulated!=='function'){
+  const panel=document.createElement('main')
+  panel.id='retryBoard'
+  panel.style.cssText='position:fixed;inset:52px 0 0;z-index:3;display:grid;align-content:center;text-align:center;padding:24px;background:#fff6dd;color:#153945;font:18px system-ui'
+  panel.innerHTML='<h2>Game still loading?</h2><p>We couldn’t load the standings. Check your connection and try again.</p><button style="background:#0b5953;color:white;padding:14px;border-radius:12px;font:700 17px system-ui">Try again</button>'
+  frame.inert=true
+  document.body.append(panel)
+  panel.querySelector('button').focus()
+  panel.querySelector('button').onclick=()=>{panel.remove();frame.setAttribute('data-loading','');frame.contentWindow.location.reload()}
+  return
+ }
  showInvite()
 })
 
