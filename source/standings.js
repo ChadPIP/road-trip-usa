@@ -29,7 +29,7 @@ function priorField(game){return game.mode==='daily'&&!game.fieldVersion&&!game.
 // Keep the original comparison pool and prices for a saved daily across the coverage update.
 function comparisonCard(d,game){
  const prior=game.useFieldAAD48&&d.fieldAAD48
- if(!prior)return d
+ if(!prior)return game.useFieldEd34265&&d.fieldEd34265?{...d,a:d.a.slice(0,d.fieldEd34265)}:d
  const a=d.a.slice(0,prior.length)
  for(const [i,price] of Object.entries(prior.prices)){
   a[i]=a[i].slice()
@@ -67,11 +67,11 @@ function buildField(game){
    sums[j][k]=sum
   }
  }
- return {seed:game.seed,cards,picks,sums,legacy,sourceCards:game.ids.map(id=>decks[id]),oldPool:!!game.useFieldAAD48}
+ return {seed:game.seed,cards,picks,sums,legacy,sourceCards:game.ids.map(id=>decks[id]),oldPool:!!game.useFieldAAD48,previousPool:!!game.useFieldEd34265}
 }
 function simulated(game,j,overall){
  if(!savedField||savedField.legacy!==priorField(game)||savedField.seed!==game.seed||game.ids.length!==savedField.cards.length||
-    savedField.oldPool!==!!game.useFieldAAD48||game.ids.some((id,h)=>decks[id]!==savedField.sourceCards[h]))savedField=buildField(game)
+    savedField.previousPool!==!!game.useFieldEd34265||savedField.oldPool!==!!game.useFieldAAD48||game.ids.some((id,h)=>decks[id]!==savedField.sourceCards[h]))savedField=buildField(game)
  const {cards,picks,sums}=savedField
  return Array.from({length:RIVAL_COUNT},(_,k)=>{
   let i=j<0?-1:picks[j][k],p=j<0?0:overall?(savedField.legacy?sums[j][k]:Math.round(sums[j][k]*0.8)):cards[j].a[i]?.[1]||0
